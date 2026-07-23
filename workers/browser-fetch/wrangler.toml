@@ -1,0 +1,8 @@
+name = "footlama-browser-fetch"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+# account_id: set CLOUDFLARE_ACCOUNT_ID env var or pass --account-id to wrangler
+
+[browser]
+binding = "BROWSER"

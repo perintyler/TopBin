@@ -1,0 +1,13 @@
+{
+  "name": "@topbin/fbref",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@topbin/twitter": "workspace:*",
+    "@topbin/db": "workspace:*",
+    "@topbin/matching": "workspace:*"
+  }
+}

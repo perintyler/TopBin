@@ -1,0 +1,682 @@
+# Twitter/X accounts for highlight extraction
+# accounts_per_run controls how many accounts are polled per cron invocation.
+# The orchestrator rotates through enabled accounts using hour-based offset,
+# so all accounts get coverage over successive runs.
+
+accounts_per_run: 50
+
+accounts:
+  # ─── League accounts ───────────────────────────────────────────────────────
+  - handle: premierleague
+    category: league
+    league: PL
+    enabled: false
+    notes: Rarely posts native video
+
+  - handle: laligaen
+    category: league
+    league: PD
+    enabled: true
+
+  - handle: bundesliga_en
+    category: league
+    league: BL1
+    enabled: true
+
+  - handle: seriea_en
+    category: league
+    league: SA
+    enabled: true
+
+  - handle: ligue1_eng
+    category: league
+    league: FL1
+    enabled: false
+    notes: Rarely posts native video
+
+  - handle: championsleague
+    category: league
+    league: CL
+    enabled: true
+
+  - handle: europaleague
+    category: league
+    league: EL
+    enabled: true
+
+  # ─── Premier League ────────────────────────────────────────────────────────
+  - handle: Arsenal
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: AVFCOfficial
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: afcbournemouth
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: BrentfordFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: OfficialBHAFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: BurnleyOfficial
+    category: club
+    league: PL
+    enabled: false
+    notes: Currently in Championship
+
+  - handle: ChelseaFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: CPFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: Everton
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: FulhamFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: LUFC
+    category: club
+    league: PL
+    enabled: false
+    notes: Currently in Championship
+
+  - handle: LFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: ManCity
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: ManUtd
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: NUFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: NFFC
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: SunderlandAFC
+    category: club
+    league: PL
+    enabled: false
+    notes: Currently in Championship
+
+  - handle: SpursOfficial
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: WestHam
+    category: club
+    league: PL
+    enabled: true
+
+  - handle: Wolves
+    category: club
+    league: PL
+    enabled: true
+
+  # ─── La Liga ───────────────────────────────────────────────────────────────
+  - handle: alaveseng
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: Athletic_en
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: atletienglish
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: FCBarcelona
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: RCCeltaEN
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: Elchecf_en
+    category: club
+    league: PD
+    enabled: false
+    notes: Currently in Segunda
+
+  - handle: RCDEspanyol_EN
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: GetafeCFen
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: GironaFC_Engl
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: LevanteUDen
+    category: club
+    league: PD
+    enabled: false
+    notes: Currently in Segunda
+
+  - handle: RCD_MallorcaEN
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: osasuna_en
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: Rayo_VallecanoE
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: RealBetis_en
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: realmadriden
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: RealOviedoPOY
+    category: club
+    league: PD
+    enabled: false
+    notes: Currently in Segunda
+
+  - handle: RealSociedadEN
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: SevillaFC_ENG
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: valenciacf_en
+    category: club
+    league: PD
+    enabled: true
+
+  - handle: VillarrealCFen
+    category: club
+    league: PD
+    enabled: true
+
+  # ─── Bundesliga ────────────────────────────────────────────────────────────
+  - handle: FCH1846_EN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: fcunion_en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: FCA_World
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: FCBayernEN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: fckoeln_en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: BlackYellow
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: eintracht_eng
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: SCFreiburg_EN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: HSV_English
+    category: club
+    league: BL1
+    enabled: false
+    notes: Currently in 2. Bundesliga
+
+  - handle: tsghoffenheimEN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: RBLeipzig_EN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: bayer04_en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: Mainz05en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: borussia_en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: fcstpauli_EN
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: VfB_int
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: werderbremen_en
+    category: club
+    league: BL1
+    enabled: true
+
+  - handle: VfLWolfsburg_EN
+    category: club
+    league: BL1
+    enabled: true
+
+  # ─── Serie A ───────────────────────────────────────────────────────────────
+  - handle: Atalanta_BC
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: BolognaFC1909en
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: CagliariCalcio
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: Como_1907
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: USCremonese
+    category: club
+    league: SA
+    enabled: false
+    notes: Currently in Serie B
+
+  - handle: ACFFiorentinaEN
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: GenoaCFC
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: HellasVerona_en
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: Inter_en
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: juventusfcen
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: OfficialSSLazio
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: OfficialUSLecce
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: acmilan
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: en_sscnapoli
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: ParmaCalcio_en
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: PisaSC
+    category: club
+    league: SA
+    enabled: false
+    notes: Currently in Serie B
+
+  - handle: ASRomaEN
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: SassuoloUS
+    category: club
+    league: SA
+    enabled: false
+    notes: Currently in Serie B
+
+  - handle: TorinoFC1906_En
+    category: club
+    league: SA
+    enabled: true
+
+  - handle: Udinese_1896
+    category: club
+    league: SA
+    enabled: true
+
+  # ─── Ligue 1 ───────────────────────────────────────────────────────────────
+  - handle: AJA
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: AngersSCO
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: SB29
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: HAC_Foot
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: RCLens
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: LOSC_EN
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: FCLorient
+    category: club
+    league: FL1
+    enabled: false
+    notes: Currently in Ligue 2
+
+  - handle: OL_English
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: OM_English
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: FCMetz
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: AS_Monaco_EN
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: FCNantes
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: ogcnice_eng
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: ParisFC
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: PSG_English
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: staderennais_en
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: RCSA_English
+    category: club
+    league: FL1
+    enabled: true
+
+  - handle: ToulouseFC
+    category: club
+    league: FL1
+    enabled: true
+
+  # ─── Media / aggregators (disabled) ────────────────────────────────────────
+  - handle: brfootball
+    category: media
+    enabled: true
+
+  - handle: MLS
+    category: americas
+    enabled: true
+
+  # ─── MLS clubs ──────────────────────────────────────────────────────────────
+  - handle: InterMiamiCF
+    category: mls
+    enabled: true
+  - handle: LAFC
+    category: mls
+    enabled: true
+  - handle: LAGalaxy
+    category: mls
+    enabled: true
+  - handle: NYCFC
+    category: mls
+    enabled: true
+  - handle: NewYorkRedBulls
+    category: mls
+    enabled: true
+  - handle: SoundersFC
+    category: mls
+    enabled: true
+  - handle: ColumbusCrew
+    category: mls
+    enabled: true
+  - handle: ATLUTD
+    category: mls
+    enabled: true
+  - handle: NashvilleSC
+    category: mls
+    enabled: true
+  - handle: ChicagoFire
+    category: mls
+    enabled: true
+  - handle: FCCincinnati
+    category: mls
+    enabled: true
+  - handle: SportingKC
+    category: mls
+    enabled: true
+  - handle: ColoradoRapids
+    category: mls
+    enabled: true
+  - handle: AustinFC
+    category: mls
+    enabled: true
+  - handle: PhilaUnion
+    category: mls
+    enabled: true
+  - handle: TimbersFC
+    category: mls
+    enabled: true
+  - handle: TorontoFC
+    category: mls
+    enabled: true
+  - handle: SanDiegoFC
+    category: mls
+    enabled: true
+  - handle: NERevolution
+    category: mls
+    enabled: true
+  - handle: FCDallas
+    category: mls
+    enabled: true
+  - handle: HoustonDynamo
+    category: mls
+    enabled: true
+  - handle: MinnesotaUnited
+    category: mls
+    enabled: true
+  - handle: WhitecapsFC
+    category: mls
+    enabled: true
+  - handle: SJEarthquakes
+    category: mls
+    enabled: true
+  - handle: OrlandoCitySC
+    category: mls
+    enabled: true
+  - handle: stlCITYsc
+    category: mls
+    enabled: true
+  - handle: RealSaltLake
+    category: mls
+    enabled: true
+  - handle: cfmontreal
+    category: mls
+    enabled: true
+  - handle: dcunited
+    category: mls
+    enabled: true
+
+  # ─── Mexico ─────────────────────────────────────────────────────────────────
+  - handle: LigaBBVAMX
+    category: americas
+    enabled: true
+
+  # ─── Argentina ───────────────────────────────────────────────────────────────
+  - handle: TyCSports
+    category: americas
+    enabled: true
+  - handle: LigaAFA
+    category: americas
+    enabled: true
+  - handle: ESPNArgentina
+    category: americas
+    enabled: true
+  - handle: TNTSportsAR
+    category: americas
+    enabled: true
+
+  # ─── Brazil ────────────────────────────────────────────────────────────────
+  - handle: Brasileirao
+    category: americas
+    enabled: true
+  - handle: ESPNBrasil
+    category: americas
+    enabled: true
+
+  # ─── South Africa ──────────────────────────────────────────────────────────
+  - handle: OfficialPSL
+    category: league
+    enabled: true
+  - handle: SuperSportTV
+    category: league
+    enabled: true
+
+  - handle: UWCL
+    category: womens
+    enabled: false
+
+  - handle: NWSL
+    category: womens
+    enabled: false

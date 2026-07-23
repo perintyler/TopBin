@@ -1,0 +1,5295 @@
+{
+  "1 heidenheim 1846": {
+    "displayName": "1. FC Heidenheim 1846",
+    "shortName": "Heidenheim",
+    "abbreviation": "HDH",
+    "espnId": "6418",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6418.png",
+    "color": "DA0308",
+    "alternateColor": "003399",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "1 magdeburg": {
+    "displayName": "1. FC Magdeburg",
+    "shortName": "Magdeburg",
+    "abbreviation": "FCM",
+    "espnId": "10382",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10382.png",
+    "color": "0068B2",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "1 union berlin": {
+    "displayName": "1. FC Union Berlin",
+    "shortName": "Union Berlin",
+    "abbreviation": "FCU",
+    "espnId": "598",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/598.png",
+    "color": "DA0308",
+    "alternateColor": "d4d4d4",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "2 de mayo": {
+    "displayName": "2 de Mayo",
+    "shortName": "2 de Mayo",
+    "abbreviation": "MAY",
+    "espnId": "6097",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6097.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "aberdeen": {
+    "displayName": "Aberdeen",
+    "shortName": "Aberdeen",
+    "abbreviation": "ABE",
+    "espnId": "263",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/263.png",
+    "color": "C8142F",
+    "alternateColor": "f9e900",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "aek athens": {
+    "displayName": "AEK Athens",
+    "shortName": "AEK Athens",
+    "abbreviation": "AEK",
+    "espnId": "887",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/887.png",
+    "color": "ffff00",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "aek larnaca": {
+    "displayName": "AEK Larnaca",
+    "shortName": "AEK Larnaca",
+    "abbreviation": "AEK",
+    "espnId": "4039",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4039.png",
+    "color": "FDE100",
+    "alternateColor": "008741",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "aj auxerre": {
+    "displayName": "AJ Auxerre",
+    "shortName": "Auxerre",
+    "abbreviation": "AUX",
+    "espnId": "172",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/172.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "ajax": {
+    "displayName": "Ajax Amsterdam",
+    "shortName": "Ajax",
+    "abbreviation": "AJA",
+    "espnId": "139",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+    "color": "DF1B27",
+    "alternateColor": "4d6286",
+    "leagues": [
+      "CL",
+      "DED"
+    ]
+  },
+  "al ahli": {
+    "displayName": "Al Ahli",
+    "shortName": "Al Ahli",
+    "abbreviation": "AHL",
+    "espnId": "8346",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8346.png",
+    "color": "078543",
+    "alternateColor": "193b67",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al ettifaq": {
+    "displayName": "Al Ettifaq",
+    "shortName": "Al Ettifaq",
+    "abbreviation": "ETT",
+    "espnId": "8363",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8363.png",
+    "color": "00b32c",
+    "alternateColor": "E40010",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al fateh": {
+    "displayName": "Al Fateh",
+    "shortName": "Al Fateh",
+    "abbreviation": "FAT",
+    "espnId": "13033",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/13033.png",
+    "color": "26ba09",
+    "alternateColor": "0999ba",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al fayha": {
+    "displayName": "Al Fayha",
+    "shortName": "Al Fayha",
+    "abbreviation": "FAY",
+    "espnId": "21827",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21827.png",
+    "color": "fa8228",
+    "alternateColor": "0000FF",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al hazem": {
+    "displayName": "Al Hazem",
+    "shortName": "Al Hazem",
+    "abbreviation": "HAZ",
+    "espnId": "21964",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21964.png",
+    "color": "ffd700",
+    "alternateColor": "cccccc",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al hilal": {
+    "displayName": "Al Hilal",
+    "shortName": "Al Hilal",
+    "abbreviation": "HIL",
+    "espnId": "929",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/929.png",
+    "color": "1c31ce",
+    "alternateColor": "e3e4ed",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al ittihad": {
+    "displayName": "Al Ittihad",
+    "shortName": "Al Ittihad",
+    "abbreviation": "ITT",
+    "espnId": "2276",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2276.png",
+    "color": "ffff00",
+    "alternateColor": "000000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al khaleej": {
+    "displayName": "Al Khaleej",
+    "shortName": "Al Khaleej",
+    "abbreviation": "KHA",
+    "espnId": "21829",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21829.png",
+    "color": "196F3D",
+    "alternateColor": "FFEE58",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al kholood": {
+    "displayName": "Al Kholood",
+    "shortName": "Al Kholood",
+    "abbreviation": "KHO",
+    "espnId": "22028",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22028.png",
+    "color": "008000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al najma": {
+    "displayName": "Al Najma",
+    "shortName": "Al Najma",
+    "abbreviation": "NAJ",
+    "espnId": "22023",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22023.png",
+    "color": "015617",
+    "alternateColor": "000000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al nassr": {
+    "displayName": "Al Nassr",
+    "shortName": "Al Nassr",
+    "abbreviation": "NSR",
+    "espnId": "817",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/817.png",
+    "color": "f7f316",
+    "alternateColor": "1c31ce",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al okhdood": {
+    "displayName": "Al Okhdood",
+    "shortName": "Al Okhdood",
+    "abbreviation": "OKH",
+    "espnId": "21966",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21966.png",
+    "color": "87CEEB",
+    "alternateColor": "000000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al qadsiah": {
+    "displayName": "Al Qadsiah",
+    "shortName": "Al Qadsiah",
+    "abbreviation": "QAD",
+    "espnId": "22022",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22022.png",
+    "color": "ffd700",
+    "alternateColor": "C60000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al riyadh": {
+    "displayName": "Al Riyadh",
+    "shortName": "Al Riyadh",
+    "abbreviation": "RIY",
+    "espnId": "21965",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21965.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al shabab": {
+    "displayName": "Al Shabab",
+    "shortName": "Al Shabab",
+    "abbreviation": "SHA",
+    "espnId": "793",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/793.png",
+    "color": "FFAC1C",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "al taawoun": {
+    "displayName": "Al Taawoun",
+    "shortName": "Al Taawoun",
+    "abbreviation": "TAA",
+    "espnId": "18459",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18459.png",
+    "color": "eef209",
+    "alternateColor": "000000",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "alanyaspor": {
+    "displayName": "Alanyaspor",
+    "shortName": "Alanyaspor",
+    "abbreviation": "ALA",
+    "espnId": "9078",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9078.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "alaves": {
+    "displayName": "Alavés",
+    "shortName": "Alavés",
+    "abbreviation": "ALA",
+    "espnId": "96",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+    "color": "0000ff",
+    "alternateColor": "c3c3c3",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "aldosivi": {
+    "displayName": "Aldosivi",
+    "shortName": "Aldosivi",
+    "abbreviation": "ALDO",
+    "espnId": "9739",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9739.png",
+    "color": "288A00",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "alverca": {
+    "displayName": "Alverca",
+    "shortName": "Alverca",
+    "abbreviation": "ALV",
+    "espnId": "21613",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21613.png",
+    "color": "0047AB",
+    "alternateColor": "C60000",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "amazulu": {
+    "displayName": "Amazulu",
+    "shortName": "Amazulu",
+    "abbreviation": "AMA",
+    "espnId": "7079",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7079.png",
+    "color": "228b22",
+    "alternateColor": "000000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "america": {
+    "displayName": "América",
+    "shortName": "América",
+    "abbreviation": "AME",
+    "espnId": "227",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/227.png",
+    "color": "ffff91",
+    "alternateColor": "001C58",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "angers": {
+    "displayName": "Angers",
+    "shortName": "Angers",
+    "abbreviation": "ANG",
+    "espnId": "7868",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7868.png",
+    "color": "1a1a1a",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "antalyaspor": {
+    "displayName": "Antalyaspor",
+    "shortName": "Antalyaspor",
+    "abbreviation": "ANT",
+    "espnId": "3794",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3794.png",
+    "color": "C60000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "argentinos juniors": {
+    "displayName": "Argentinos Juniors",
+    "shortName": "Argentinos ",
+    "abbreviation": "ARGJ",
+    "espnId": "3",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png",
+    "color": "C60000",
+    "alternateColor": "0060f0",
+    "leagues": [
+      "CLI",
+      "ASL"
+    ]
+  },
+  "arminia bielefeld": {
+    "displayName": "Arminia Bielefeld",
+    "shortName": "Bielefeld",
+    "abbreviation": "DSC",
+    "espnId": "2506",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2506.png",
+    "color": "00599f",
+    "alternateColor": "2c2d37",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "arouca": {
+    "displayName": "Arouca",
+    "shortName": "Arouca",
+    "abbreviation": "FCA",
+    "espnId": "15784",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15784.png",
+    "color": "ffea01",
+    "alternateColor": "293dc2",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "arsenal": {
+    "displayName": "Arsenal",
+    "shortName": "Arsenal",
+    "abbreviation": "ARS",
+    "espnId": "359",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+    "color": "e20520",
+    "alternateColor": "132257",
+    "leagues": [
+      "PL",
+      "CL"
+    ]
+  },
+  "aston villa": {
+    "displayName": "Aston Villa",
+    "shortName": "Aston Villa",
+    "abbreviation": "AVL",
+    "espnId": "362",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+    "color": "660e36",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "PL",
+      "EL"
+    ]
+  },
+  "atalanta": {
+    "displayName": "Atalanta",
+    "shortName": "Atalanta",
+    "abbreviation": "ATA",
+    "espnId": "105",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/105.png",
+    "color": "1157bf",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA",
+      "CL"
+    ]
+  },
+  "athletic bilbao": {
+    "displayName": "Athletic Club",
+    "shortName": "Athletic",
+    "abbreviation": "ATH",
+    "espnId": "93",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+    "color": "C8142F",
+    "alternateColor": "0000ff",
+    "leagues": [
+      "PD",
+      "CL"
+    ]
+  },
+  "athletico pr": {
+    "displayName": "Athletico-PR",
+    "shortName": "Athletico-PR",
+    "abbreviation": "CAP",
+    "espnId": "3458",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3458.png",
+    "color": "D80518",
+    "alternateColor": "C60000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "atlanta united": {
+    "displayName": "Atlanta United FC",
+    "shortName": "Atlanta",
+    "abbreviation": "ATL",
+    "espnId": "18418",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18418.png",
+    "color": "9d2235",
+    "alternateColor": "aa9767",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "atlas": {
+    "displayName": "Atlas",
+    "shortName": "Atlas",
+    "abbreviation": "ATS",
+    "espnId": "216",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/216.png",
+    "color": "EF0107",
+    "alternateColor": "e1e1e1",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "atletico": {
+    "displayName": "Atlético Madrid",
+    "shortName": "Atlético",
+    "abbreviation": "ATM",
+    "espnId": "1068",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+    "color": "ca3624",
+    "alternateColor": "c3c3c3",
+    "leagues": [
+      "PD",
+      "CL"
+    ]
+  },
+  "atletico de san luis": {
+    "displayName": "Atlético de San Luis",
+    "shortName": "Atl. San Luis",
+    "abbreviation": "ASL",
+    "espnId": "15720",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
+    "color": "EF0107",
+    "alternateColor": "dfa829",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "atletico mg": {
+    "displayName": "Atlético-MG",
+    "shortName": "Atlético-MG",
+    "abbreviation": "CAM",
+    "espnId": "7632",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7632.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "atletico tucuman": {
+    "displayName": "Atlético Tucumán",
+    "shortName": "Atl Tucumán",
+    "abbreviation": "CAT",
+    "espnId": "9785",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png",
+    "color": "0093EC",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "augsburg": {
+    "displayName": "FC Augsburg",
+    "shortName": "Augsburg",
+    "abbreviation": "FCA",
+    "espnId": "3841",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3841.png",
+    "color": "ffffff",
+    "alternateColor": "03915c",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "austin": {
+    "displayName": "Austin FC",
+    "shortName": "Austin",
+    "abbreviation": "ATX",
+    "espnId": "20906",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20906.png",
+    "color": "00b140",
+    "alternateColor": "000000",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "avispa fukuoka": {
+    "displayName": "Avispa Fukuoka",
+    "shortName": "A Fukuoka",
+    "abbreviation": "AVF",
+    "espnId": "7107",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7107.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "avs": {
+    "displayName": "AVS",
+    "shortName": "AVS",
+    "abbreviation": "AVS",
+    "espnId": "22064",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22064.png",
+    "color": "C60000",
+    "alternateColor": "FFFFFF",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "az alkmaar": {
+    "displayName": "AZ Alkmaar",
+    "shortName": "AZ Alkmaar",
+    "abbreviation": "AZ",
+    "espnId": "140",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/140.png",
+    "color": "ef2f24",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL",
+      "DED"
+    ]
+  },
+  "bahia": {
+    "displayName": "Bahia",
+    "shortName": "Bahia",
+    "abbreviation": "BAH",
+    "espnId": "9967",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png",
+    "color": "C60000",
+    "alternateColor": "0093EC",
+    "leagues": [
+      "BSA",
+      "CLI"
+    ]
+  },
+  "banfield": {
+    "displayName": "Banfield",
+    "shortName": "Banfield",
+    "abbreviation": "BAN",
+    "espnId": "235",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/235.png",
+    "color": "288A00",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "barcelona": {
+    "displayName": "Barcelona",
+    "shortName": "Barcelona",
+    "abbreviation": "BAR",
+    "espnId": "83",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+    "color": "00529f",
+    "alternateColor": "2f2f2f",
+    "leagues": [
+      "PD",
+      "CL",
+      "CLI"
+    ]
+  },
+  "barnsley": {
+    "displayName": "Barnsley",
+    "shortName": "Barnsley",
+    "abbreviation": "BAR",
+    "espnId": "397",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/397.png",
+    "color": "f42727",
+    "alternateColor": "065035",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "barracas central": {
+    "displayName": "Barracas Central",
+    "shortName": "Barracas",
+    "abbreviation": "BAR",
+    "espnId": "10060",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10060.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "basel": {
+    "displayName": "FC Basel",
+    "shortName": "FC Basel",
+    "abbreviation": "FCB",
+    "espnId": "989",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/989.png",
+    "color": "C8142F",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "bayern": {
+    "displayName": "Bayern Munich",
+    "shortName": "Bayern",
+    "abbreviation": "MUN",
+    "espnId": "132",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+    "color": "dc052d",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL1",
+      "CL"
+    ]
+  },
+  "belgrano cordoba": {
+    "displayName": "Belgrano (Córdoba)",
+    "shortName": "Belgrano ",
+    "abbreviation": "BEL",
+    "espnId": "4",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4.png",
+    "color": "0060f0",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "benfica": {
+    "displayName": "Benfica",
+    "shortName": "Benfica",
+    "abbreviation": "SLB",
+    "espnId": "1929",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1929.png",
+    "color": "ca281d",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "CL",
+      "PPL"
+    ]
+  },
+  "besiktas": {
+    "displayName": "Besiktas",
+    "shortName": "Besiktas",
+    "abbreviation": "BES",
+    "espnId": "1895",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1895.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "birmingham city": {
+    "displayName": "Birmingham City",
+    "shortName": "Birmingham",
+    "abbreviation": "BIR",
+    "espnId": "392",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+    "color": "0000fa",
+    "alternateColor": "fe5442",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "bk hacken": {
+    "displayName": "BK Häcken",
+    "shortName": "BK Häcken",
+    "abbreviation": "BKH",
+    "espnId": "7834",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7834.png",
+    "color": "000000",
+    "alternateColor": "f7ee09",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "blackburn rovers": {
+    "displayName": "Blackburn Rovers",
+    "shortName": "Blackburn",
+    "abbreviation": "BLK",
+    "espnId": "365",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/365.png",
+    "color": "0000fa",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "blackpool": {
+    "displayName": "Blackpool",
+    "shortName": "Blackpool",
+    "abbreviation": "BLP",
+    "espnId": "346",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/346.png",
+    "color": "F5A12D",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "boca juniors": {
+    "displayName": "Boca Juniors",
+    "shortName": "Boca ",
+    "abbreviation": "CABJ",
+    "espnId": "5",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+    "color": "fcb000",
+    "alternateColor": "0060f0",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "bodo glimt": {
+    "displayName": "Bodo/Glimt",
+    "shortName": "Bodo/Glimt",
+    "abbreviation": "BODO",
+    "espnId": "2980",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2980.png",
+    "color": "FCEE33",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "bologna": {
+    "displayName": "Bologna",
+    "shortName": "Bologna",
+    "abbreviation": "BOL",
+    "espnId": "107",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/107.png",
+    "color": "04043d",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA",
+      "EL"
+    ]
+  },
+  "bolton wanderers": {
+    "displayName": "Bolton Wanderers",
+    "shortName": "Bolton",
+    "abbreviation": "BOL",
+    "espnId": "358",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/358.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "botafogo": {
+    "displayName": "Botafogo",
+    "shortName": "Botafogo",
+    "abbreviation": "BOT",
+    "espnId": "6086",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA",
+      "CLI"
+    ]
+  },
+  "bournemouth": {
+    "displayName": "AFC Bournemouth",
+    "shortName": "Bournemouth",
+    "abbreviation": "BOU",
+    "espnId": "349",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
+    "color": "f42727",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "bradford city": {
+    "displayName": "Bradford City",
+    "shortName": "Bradford",
+    "abbreviation": "BRD",
+    "espnId": "387",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/387.png",
+    "color": "890000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "braga": {
+    "displayName": "Braga",
+    "shortName": "Braga",
+    "abbreviation": "SCB",
+    "espnId": "2994",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2994.png",
+    "color": "de1f26",
+    "alternateColor": "2b6a36",
+    "leagues": [
+      "EL",
+      "PPL"
+    ]
+  },
+  "bragantino": {
+    "displayName": "Red Bull Bragantino",
+    "shortName": "Bragantino",
+    "abbreviation": "BRA",
+    "espnId": "6079",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6079.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "brann": {
+    "displayName": "SK Brann",
+    "shortName": "SK Brann",
+    "abbreviation": "SKBR",
+    "espnId": "620",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/620.png",
+    "color": "FF0000",
+    "alternateColor": "32CD32",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "breidablik": {
+    "displayName": "Breidablik",
+    "shortName": "Breidablik",
+    "abbreviation": "BRE",
+    "espnId": "8250",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8250.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "brentford": {
+    "displayName": "Brentford",
+    "shortName": "Brentford",
+    "abbreviation": "BRE",
+    "espnId": "337",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+    "color": "f42727",
+    "alternateColor": "f8ced9",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "brest": {
+    "displayName": "Brest",
+    "shortName": "Brest",
+    "abbreviation": "BRE",
+    "espnId": "6997",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6997.png",
+    "color": "ef2f24",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "brighton": {
+    "displayName": "Brighton & Hove Albion",
+    "shortName": "Brighton",
+    "abbreviation": "BHA",
+    "espnId": "331",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+    "color": "0606fa",
+    "alternateColor": "ffdd00",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "bristol city": {
+    "displayName": "Bristol City",
+    "shortName": "Bristol City",
+    "abbreviation": "BRC",
+    "espnId": "333",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/333.png",
+    "color": "f42727",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "burnley": {
+    "displayName": "Burnley",
+    "shortName": "Burnley",
+    "abbreviation": "BUR",
+    "espnId": "379",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+    "color": "6C1D45",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "burton albion": {
+    "displayName": "Burton Albion",
+    "shortName": "Burton Albion",
+    "abbreviation": "BRT",
+    "espnId": "2567",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2567.png",
+    "color": "ffff00",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "c d nacional": {
+    "displayName": "C.D. Nacional",
+    "shortName": "Nacional",
+    "abbreviation": "CDN",
+    "espnId": "3472",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png",
+    "color": "000000",
+    "alternateColor": "000099",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "cagliari": {
+    "displayName": "Cagliari",
+    "shortName": "Cagliari",
+    "abbreviation": "CAG",
+    "espnId": "2925",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2925.png",
+    "color": "282846",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "carabobo": {
+    "displayName": "Carabobo",
+    "shortName": "Carabobo",
+    "abbreviation": "CAR",
+    "espnId": "6037",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6037.png",
+    "color": "000169",
+    "alternateColor": "753000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "cardiff": {
+    "displayName": "Cardiff City",
+    "shortName": "Cardiff",
+    "abbreviation": "CAR",
+    "espnId": "347",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/347.png",
+    "color": "0000fa",
+    "alternateColor": "c6d4db",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "casa pia": {
+    "displayName": "Casa Pia",
+    "shortName": "Casa Pia",
+    "abbreviation": "CPAC",
+    "espnId": "21581",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21581.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "caykur rizespor": {
+    "displayName": "Caykur Rizespor",
+    "shortName": "Caykur Rizespor",
+    "abbreviation": "CAY",
+    "espnId": "7656",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7656.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "celta vigo": {
+    "displayName": "Celta Vigo",
+    "shortName": "Celta Vigo",
+    "abbreviation": "CEL",
+    "espnId": "85",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
+    "color": "6cace4",
+    "alternateColor": "004996",
+    "leagues": [
+      "PD",
+      "EL"
+    ]
+  },
+  "celtic": {
+    "displayName": "Celtic",
+    "shortName": "Celtic",
+    "abbreviation": "CEL",
+    "espnId": "256",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+    "color": "009921",
+    "alternateColor": "f9e900",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "central cordoba santiago del estero": {
+    "displayName": "Central Córdoba (Santiago del Estero)",
+    "shortName": "C. Córdoba (SE)",
+    "abbreviation": "CTR",
+    "espnId": "11989",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11989.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "cerezo osaka": {
+    "displayName": "Cerezo Osaka",
+    "shortName": "Cerezo Osaka",
+    "abbreviation": "CER",
+    "espnId": "7109",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7109.png",
+    "color": "FFC0CB",
+    "alternateColor": "FFFFFF",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "chapecoense": {
+    "displayName": "Chapecoense",
+    "shortName": "Chapecoense",
+    "abbreviation": "CHA",
+    "espnId": "9318",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png",
+    "color": "417505",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "charlotte": {
+    "displayName": "Charlotte FC",
+    "shortName": "Charlotte",
+    "abbreviation": "CLT",
+    "espnId": "21300",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21300.png",
+    "color": "0085ca",
+    "alternateColor": "000000",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "charlton": {
+    "displayName": "Charlton Athletic",
+    "shortName": "Charlton",
+    "abbreviation": "CHA",
+    "espnId": "372",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/372.png",
+    "color": "C8142F",
+    "alternateColor": "020202",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "chelsea": {
+    "displayName": "Chelsea",
+    "shortName": "Chelsea",
+    "abbreviation": "CHE",
+    "espnId": "363",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+    "color": "144992",
+    "alternateColor": "ffeeee",
+    "leagues": [
+      "PL",
+      "CL"
+    ]
+  },
+  "chicago fire": {
+    "displayName": "Chicago Fire FC",
+    "shortName": "Chicago",
+    "abbreviation": "CHI",
+    "espnId": "182",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/182.png",
+    "color": "7ccdef",
+    "alternateColor": "ff0000",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "chippa united": {
+    "displayName": "Chippa United",
+    "shortName": "Chippa Utd",
+    "abbreviation": "CHI",
+    "espnId": "11913",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11913.png",
+    "color": "7999d1",
+    "alternateColor": "4d8bd4",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "cincinnati": {
+    "displayName": "FC Cincinnati",
+    "shortName": "Cincinnati",
+    "abbreviation": "CIN",
+    "espnId": "18267",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18267.png",
+    "color": "003087",
+    "alternateColor": "fe5000",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "club brugge": {
+    "displayName": "Club Brugge",
+    "shortName": "Club Brugge",
+    "abbreviation": "BRU",
+    "espnId": "570",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
+    "color": "0081ff",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "cologne": {
+    "displayName": "FC Cologne",
+    "shortName": "Cologne",
+    "abbreviation": "KOE",
+    "espnId": "122",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/122.png",
+    "color": "ffffff",
+    "alternateColor": "DA0308",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "colorado rapids": {
+    "displayName": "Colorado Rapids",
+    "shortName": "Colorado",
+    "abbreviation": "COL",
+    "espnId": "184",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/184.png",
+    "color": "8a2432",
+    "alternateColor": "8ab7e9",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "columbus crew": {
+    "displayName": "Columbus Crew",
+    "shortName": "Columbus",
+    "abbreviation": "CLB",
+    "espnId": "183",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/183.png",
+    "color": "000000",
+    "alternateColor": "fedd00",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "como 1907": {
+    "displayName": "Como",
+    "shortName": "Como",
+    "abbreviation": "COMO",
+    "espnId": "2572",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png",
+    "color": "3933FF",
+    "alternateColor": "FFFFFF",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "corinthians": {
+    "displayName": "Corinthians",
+    "shortName": "Corinthians",
+    "abbreviation": "COR",
+    "espnId": "874",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "coritiba": {
+    "displayName": "Coritiba",
+    "shortName": "Coritiba",
+    "abbreviation": "CFC",
+    "espnId": "3456",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png",
+    "color": "417505",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "coventry": {
+    "displayName": "Coventry City",
+    "shortName": "Coventry",
+    "abbreviation": "COV",
+    "espnId": "388",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+    "color": "87cced",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "cremonese": {
+    "displayName": "Cremonese",
+    "shortName": "Cremonese",
+    "abbreviation": "CRE",
+    "espnId": "4050",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4050.png",
+    "color": "FF0000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "cruz azul": {
+    "displayName": "Cruz Azul",
+    "shortName": "Cruz Azul",
+    "abbreviation": "CAZ",
+    "espnId": "218",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/218.png",
+    "color": "0000ff",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "cruzeiro": {
+    "displayName": "Cruzeiro",
+    "shortName": "Cruzeiro",
+    "abbreviation": "CRU",
+    "espnId": "2022",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2022.png",
+    "color": "0093EC",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "crystal palace": {
+    "displayName": "Crystal Palace",
+    "shortName": "C Palace",
+    "abbreviation": "CRY",
+    "espnId": "384",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+    "color": "0202fb",
+    "alternateColor": "ffdd00",
+    "leagues": [
+      "PL",
+      "UECL"
+    ]
+  },
+  "csu craiova": {
+    "displayName": "CSU Craiova",
+    "shortName": "CSU Craiova",
+    "abbreviation": "UCRA",
+    "espnId": "8089",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8089.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "d c united": {
+    "displayName": "D.C. United",
+    "shortName": "D.C. United",
+    "abbreviation": "DC",
+    "espnId": "193",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/193.png",
+    "color": "000000",
+    "alternateColor": "d61018",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "dallas": {
+    "displayName": "FC Dallas",
+    "shortName": "Dallas",
+    "abbreviation": "DAL",
+    "espnId": "185",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/185.png",
+    "color": "c6093b",
+    "alternateColor": "001f5b",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "damac": {
+    "displayName": "Damac",
+    "shortName": "Damac",
+    "abbreviation": "DAM",
+    "espnId": "21828",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21828.png",
+    "color": "C60000",
+    "alternateColor": "FFBF00",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "darmstadt": {
+    "displayName": "SV Darmstadt 98",
+    "shortName": "Darmstadt",
+    "abbreviation": "SVD",
+    "espnId": "3812",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3812.png",
+    "color": "003399",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "defensa y justicia": {
+    "displayName": "Defensa y Justicia",
+    "shortName": "Def. y Jus.",
+    "abbreviation": "DYJ",
+    "espnId": "8950",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png",
+    "color": "ffff00",
+    "alternateColor": "288A00",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "deportes tolima": {
+    "displayName": "Deportes Tolima",
+    "shortName": "Tolima",
+    "abbreviation": "TOL",
+    "espnId": "5489",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5489.png",
+    "color": "5b0528",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "deportivo riestra": {
+    "displayName": "Deportivo Riestra",
+    "shortName": "Riestra",
+    "abbreviation": "RIE",
+    "espnId": "17702",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png",
+    "color": "212121",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "deportivo tachira": {
+    "displayName": "Deportivo Táchira",
+    "shortName": "Táchira",
+    "abbreviation": "DTC",
+    "espnId": "4818",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4818.png",
+    "color": "1a1a1a",
+    "alternateColor": "F8DD00",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "derby": {
+    "displayName": "Derby County",
+    "shortName": "Derby",
+    "abbreviation": "DER",
+    "espnId": "374",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/374.png",
+    "color": "ffffff",
+    "alternateColor": "abebc5",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "dinamo zagreb": {
+    "displayName": "Dinamo Zagreb",
+    "shortName": "Dinamo Zagreb",
+    "abbreviation": "DZG",
+    "espnId": "597",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/597.png",
+    "color": "0000bb",
+    "alternateColor": "ccff00",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "doncaster rovers": {
+    "displayName": "Doncaster Rovers",
+    "shortName": "Doncaster",
+    "abbreviation": "DON",
+    "espnId": "279",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/279.png",
+    "color": "C8142F",
+    "alternateColor": "000099",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "dortmund": {
+    "displayName": "Borussia Dortmund",
+    "shortName": "Dortmund",
+    "abbreviation": "DOR",
+    "espnId": "124",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png",
+    "color": "ffee00",
+    "alternateColor": "272726",
+    "leagues": [
+      "BL1",
+      "CL"
+    ]
+  },
+  "drita gjilan": {
+    "displayName": "Drita Gjilan",
+    "shortName": "Drita Gjilan",
+    "abbreviation": "DRI",
+    "espnId": "19243",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19243.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "durban city": {
+    "displayName": "Durban City",
+    "shortName": "Durban",
+    "abbreviation": "DUR",
+    "espnId": "22348",
+    "logo": null,
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "dynamo dresden": {
+    "displayName": "Dynamo Dresden",
+    "shortName": "D Dresden",
+    "abbreviation": "SGD",
+    "espnId": "7017",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7017.png",
+    "color": "f2a71d",
+    "alternateColor": "962807",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "dynamo kyiv": {
+    "displayName": "Dynamo Kyiv",
+    "shortName": "Dynamo Kyiv",
+    "abbreviation": "KYIV",
+    "espnId": "440",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/440.png",
+    "color": "ffffff",
+    "alternateColor": "0000bf",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "elche": {
+    "displayName": "Elche",
+    "shortName": "Elche",
+    "abbreviation": "ELC",
+    "espnId": "3751",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
+    "color": "ffffff",
+    "alternateColor": "288A00",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "espanyol": {
+    "displayName": "Espanyol",
+    "shortName": "Espanyol",
+    "abbreviation": "ESP",
+    "espnId": "88",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+    "color": "3366CC",
+    "alternateColor": "C8142F",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "estoril": {
+    "displayName": "Estoril",
+    "shortName": "Estoril",
+    "abbreviation": "EPF",
+    "espnId": "12216",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12216.png",
+    "color": "ffea01",
+    "alternateColor": "293dc2",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "estrela": {
+    "displayName": "Estrela",
+    "shortName": "Estrela",
+    "abbreviation": "EST",
+    "espnId": "21610",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21610.png",
+    "color": "3B8132",
+    "alternateColor": "DE0A26",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "estudiantes de la plata": {
+    "displayName": "Estudiantes de La Plata",
+    "shortName": "Estudiantes",
+    "abbreviation": "EST",
+    "espnId": "8",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png",
+    "color": "C60000",
+    "alternateColor": "288A00",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "estudiantes de rio cuarto": {
+    "displayName": "Estudiantes de Río Cuarto",
+    "shortName": "Estudiantes RC",
+    "abbreviation": "AAE",
+    "espnId": "19685",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19685.png",
+    "color": "008bd0",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "everton": {
+    "displayName": "Everton",
+    "shortName": "Everton",
+    "abbreviation": "EVE",
+    "espnId": "368",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+    "color": "0606fa",
+    "alternateColor": "132257",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "excelsior": {
+    "displayName": "Excelsior",
+    "shortName": "Excelsior",
+    "abbreviation": "EXC",
+    "espnId": "2566",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2566.png",
+    "color": "000000",
+    "alternateColor": "b41226",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "exeter city": {
+    "displayName": "Exeter City",
+    "shortName": "Exeter",
+    "abbreviation": "EXE",
+    "espnId": "324",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/324.png",
+    "color": "C8142F",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "eyupspor": {
+    "displayName": "Eyupspor",
+    "shortName": "Eyupspor",
+    "abbreviation": "EYU",
+    "espnId": "20729",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20729.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "f c kobenhavn": {
+    "displayName": "F.C. København",
+    "shortName": "København",
+    "abbreviation": "KBH",
+    "espnId": "909",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/909.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "fagiano okayama": {
+    "displayName": "Fagiano Okayama",
+    "shortName": "Okayama",
+    "abbreviation": "OKA",
+    "espnId": "22522",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22522.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "famalicao": {
+    "displayName": "FC Famalicao",
+    "shortName": "FC Famalicao",
+    "abbreviation": "FCF",
+    "espnId": "12698",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12698.png",
+    "color": "FFFFFF",
+    "alternateColor": "183760",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "fcsb": {
+    "displayName": "FCSB",
+    "shortName": "FCSB",
+    "abbreviation": "FCSB",
+    "espnId": "484",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/484.png",
+    "color": "0000dd",
+    "alternateColor": "dc1f26",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "fenerbahce": {
+    "displayName": "Fenerbahce",
+    "shortName": "Fenerbahce",
+    "abbreviation": "FEN",
+    "espnId": "436",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png",
+    "color": "ffff00",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL",
+      "TSL"
+    ]
+  },
+  "ferencvaros": {
+    "displayName": "Ferencvaros",
+    "shortName": "Ferencvaros",
+    "abbreviation": "FER",
+    "espnId": "622",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/622.png",
+    "color": "239B56",
+    "alternateColor": "000000",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "feyenoord": {
+    "displayName": "Feyenoord Rotterdam",
+    "shortName": "Feyenoord",
+    "abbreviation": "FEY",
+    "espnId": "142",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/142.png",
+    "color": "ef2f24",
+    "alternateColor": "000000",
+    "leagues": [
+      "EL",
+      "DED"
+    ]
+  },
+  "fiorentina": {
+    "displayName": "Fiorentina",
+    "shortName": "Fiorentina",
+    "abbreviation": "FIO",
+    "espnId": "109",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/109.png",
+    "color": "4c1d84",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA",
+      "UECL"
+    ]
+  },
+  "flamengo": {
+    "displayName": "Flamengo",
+    "shortName": "Flamengo",
+    "abbreviation": "FLA",
+    "espnId": "819",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/819.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "fluminense": {
+    "displayName": "Fluminense",
+    "shortName": "Fluminense",
+    "abbreviation": "FLU",
+    "espnId": "3445",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3445.png",
+    "color": "7E0202",
+    "alternateColor": "417505",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "fortuna dusseldorf": {
+    "displayName": "Fortuna Düsseldorf",
+    "shortName": "F Düsseldorf",
+    "abbreviation": "F95",
+    "espnId": "9707",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9707.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "fortuna sittard": {
+    "displayName": "Fortuna Sittard",
+    "shortName": "Fortuna",
+    "abbreviation": "FOR",
+    "espnId": "143",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/143.png",
+    "color": "FCEE33",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "frankfurt": {
+    "displayName": "Eintracht Frankfurt",
+    "shortName": "Frankfurt",
+    "abbreviation": "SGE",
+    "espnId": "125",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png",
+    "color": "ffffff",
+    "alternateColor": "272726",
+    "leagues": [
+      "BL1",
+      "CL"
+    ]
+  },
+  "freiburg": {
+    "displayName": "SC Freiburg",
+    "shortName": "Freiburg",
+    "abbreviation": "SCF",
+    "espnId": "126",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/126.png",
+    "color": "DA0308",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL1",
+      "EL"
+    ]
+  },
+  "fulham": {
+    "displayName": "Fulham",
+    "shortName": "Fulham",
+    "abbreviation": "FUL",
+    "espnId": "370",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+    "color": "ffffff",
+    "alternateColor": "d11317",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "galatasaray": {
+    "displayName": "Galatasaray",
+    "shortName": "Galatasaray",
+    "abbreviation": "GAL",
+    "espnId": "432",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png",
+    "color": "aa0031",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL",
+      "TSL"
+    ]
+  },
+  "gamba osaka": {
+    "displayName": "Gamba Osaka",
+    "shortName": "Gamba Osaka",
+    "abbreviation": "GAM",
+    "espnId": "7102",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7102.png",
+    "color": "0105bc",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "gaziantep": {
+    "displayName": "Gaziantep FK",
+    "shortName": "Gaziantep",
+    "abbreviation": "GAZ",
+    "espnId": "20070",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20070.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "genclerbirligi": {
+    "displayName": "Genclerbirligi",
+    "shortName": "Genclerbirli",
+    "abbreviation": "GEN",
+    "espnId": "996",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/996.png",
+    "color": "000000",
+    "alternateColor": "e91b23",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "genoa": {
+    "displayName": "Genoa",
+    "shortName": "Genoa",
+    "abbreviation": "GEN",
+    "espnId": "3263",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3263.png",
+    "color": "08305d",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "getafe": {
+    "displayName": "Getafe",
+    "shortName": "Getafe",
+    "abbreviation": "GET",
+    "espnId": "2922",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+    "color": "0000ff",
+    "alternateColor": "C8142F",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "gil vicente": {
+    "displayName": "Gil Vicente",
+    "shortName": "Gil Vicente",
+    "abbreviation": "GVFC",
+    "espnId": "3699",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3699.png",
+    "color": "de1f26",
+    "alternateColor": "FFFFFF",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "gimnasia la plata": {
+    "displayName": "Gimnasia La Plata",
+    "shortName": "Gimnasia LP",
+    "abbreviation": "GLP",
+    "espnId": "9",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9.png",
+    "color": "288A00",
+    "alternateColor": "0060f0",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "gimnasia mendoza": {
+    "displayName": "Gimnasia (Mendoza)",
+    "shortName": "Gimnasia (M)",
+    "abbreviation": "GMZ",
+    "espnId": "11972",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11972.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "girona": {
+    "displayName": "Girona",
+    "shortName": "Girona",
+    "abbreviation": "GIR",
+    "espnId": "9812",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9812.png",
+    "color": "C60000",
+    "alternateColor": "004996",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "go ahead eagles": {
+    "displayName": "Go Ahead Eagles",
+    "shortName": "Go Ahead Eagles",
+    "abbreviation": "GAE",
+    "espnId": "3706",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3706.png",
+    "color": "F80017",
+    "alternateColor": "8f0058",
+    "leagues": [
+      "EL",
+      "DED"
+    ]
+  },
+  "golden arrows": {
+    "displayName": "Golden Arrows",
+    "shortName": "Golden Arrows",
+    "abbreviation": "ARR",
+    "espnId": "7077",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7077.png",
+    "color": "008000",
+    "alternateColor": "ffd700",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "goztepe": {
+    "displayName": "Goztepe",
+    "shortName": "Goztepe",
+    "abbreviation": "GOZ",
+    "espnId": "789",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/789.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "gremio": {
+    "displayName": "Grêmio",
+    "shortName": "Grêmio",
+    "abbreviation": "GRE",
+    "espnId": "6273",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png",
+    "color": "0093EC",
+    "alternateColor": "000000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "groningen": {
+    "displayName": "FC Groningen",
+    "shortName": "FC Groningen",
+    "abbreviation": "GRO",
+    "espnId": "145",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/145.png",
+    "color": "ffffff",
+    "alternateColor": "30565c",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "guadalajara": {
+    "displayName": "Guadalajara",
+    "shortName": "Guadalajara",
+    "abbreviation": "GDL",
+    "espnId": "219",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/219.png",
+    "color": "EF0107",
+    "alternateColor": "104e8a",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "guarani": {
+    "displayName": "Guarani",
+    "shortName": "Guarani",
+    "abbreviation": "GUA",
+    "espnId": "7385",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7385.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "hamburg sv": {
+    "displayName": "Hamburg SV",
+    "shortName": "Hamburg",
+    "abbreviation": "HSV",
+    "espnId": "127",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/127.png",
+    "color": "1a26af",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "hamrun spartans": {
+    "displayName": "Hamrun Spartans",
+    "shortName": "Hamrun",
+    "abbreviation": "HAM",
+    "espnId": "7858",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7858.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "hannover 96": {
+    "displayName": "Hannover 96",
+    "shortName": "Hannover",
+    "abbreviation": "H96",
+    "espnId": "2428",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2428.png",
+    "color": "179D33",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "heerenveen": {
+    "displayName": "Heerenveen",
+    "shortName": "Heerenveen",
+    "abbreviation": "HEE",
+    "espnId": "146",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/146.png",
+    "color": "003eff",
+    "alternateColor": "1a316b",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "hellas verona": {
+    "displayName": "Hellas Verona",
+    "shortName": "Verona",
+    "abbreviation": "VER",
+    "espnId": "119",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/119.png",
+    "color": "00239c",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "heracles almelo": {
+    "displayName": "Heracles Almelo",
+    "shortName": "Heracles",
+    "abbreviation": "HER",
+    "espnId": "3708",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3708.png",
+    "color": "000000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "hertha berlin": {
+    "displayName": "Hertha Berlin",
+    "shortName": "Hertha",
+    "abbreviation": "BSC",
+    "espnId": "129",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/129.png",
+    "color": "0000dd",
+    "alternateColor": "091453",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "hoffenheim": {
+    "displayName": "TSG Hoffenheim",
+    "shortName": "Hoffenheim",
+    "abbreviation": "TSG",
+    "espnId": "7911",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7911.png",
+    "color": "003399",
+    "alternateColor": "000055",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "holstein kiel": {
+    "displayName": "Holstein Kiel",
+    "shortName": "Holstein Kiel",
+    "abbreviation": "KSV",
+    "espnId": "7884",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7884.png",
+    "color": "0754ba",
+    "alternateColor": "f9fbfc",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "houston dynamo": {
+    "displayName": "Houston Dynamo FC",
+    "shortName": "Houston",
+    "abbreviation": "HOU",
+    "espnId": "6077",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6077.png",
+    "color": "ff6b00",
+    "alternateColor": "101820",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "huachipato": {
+    "displayName": "Huachipato",
+    "shortName": "Huachipato",
+    "abbreviation": "HUA",
+    "espnId": "4134",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4134.png",
+    "color": "023396",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "huddersfield town": {
+    "displayName": "Huddersfield Town",
+    "shortName": "Huddersfield",
+    "abbreviation": "HUD",
+    "espnId": "335",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/335.png",
+    "color": "0074d0",
+    "alternateColor": "f4e874",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "hull": {
+    "displayName": "Hull City",
+    "shortName": "Hull",
+    "abbreviation": "HUL",
+    "espnId": "306",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+    "color": "f28800",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "huracan": {
+    "displayName": "Huracán",
+    "shortName": "Huracán ",
+    "abbreviation": "HUR",
+    "espnId": "10",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "independiente": {
+    "displayName": "Independiente",
+    "shortName": "Independiente",
+    "abbreviation": "IND",
+    "espnId": "11",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "independiente medellin": {
+    "displayName": "Independiente Medellín",
+    "shortName": "Ind. Medellín",
+    "abbreviation": "DIM",
+    "espnId": "2690",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2690.png",
+    "color": "d70000",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "independiente rivadavia": {
+    "displayName": "Independiente Rivadavia",
+    "shortName": "I Rivadavia",
+    "abbreviation": "RIV",
+    "espnId": "9744",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9744.png",
+    "color": "000061",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "instituto cordoba": {
+    "displayName": "Instituto (Córdoba)",
+    "shortName": "Instituto",
+    "abbreviation": "IACC",
+    "espnId": "2975",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2975.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "inter": {
+    "displayName": "Internazionale",
+    "shortName": "Inter Milan",
+    "abbreviation": "INT",
+    "espnId": "110",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+    "color": "00239c",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA",
+      "CL"
+    ]
+  },
+  "inter miami": {
+    "displayName": "Inter Miami CF",
+    "shortName": "Miami",
+    "abbreviation": "MIA",
+    "espnId": "20232",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20232.png",
+    "color": "231f20",
+    "alternateColor": "f7b5cd",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "internacional": {
+    "displayName": "Internacional",
+    "shortName": "Internacional",
+    "abbreviation": "INT",
+    "espnId": "1936",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "ipswich": {
+    "displayName": "Ipswich Town",
+    "shortName": "Ipswich",
+    "abbreviation": "IPS",
+    "espnId": "373",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+    "color": "0000fa",
+    "alternateColor": "cd1937",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "istanbul basaksehir": {
+    "displayName": "Istanbul Basaksehir",
+    "shortName": "Istanbul BB",
+    "abbreviation": "IBFK",
+    "espnId": "7914",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7914.png",
+    "color": "ff6600",
+    "alternateColor": "091453",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "jagiellonia bialystok": {
+    "displayName": "Jagiellonia Bialystok",
+    "shortName": "Jagiellonia ",
+    "abbreviation": "JAG",
+    "espnId": "11505",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11505.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "jef united": {
+    "displayName": "JEF United Ichihara-Chiba",
+    "shortName": "JEF Utd Chiba",
+    "abbreviation": "JEF",
+    "espnId": "7111",
+    "logo": null,
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "juarez": {
+    "displayName": "FC Juarez",
+    "shortName": "Juarez",
+    "abbreviation": "JUA",
+    "espnId": "17851",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17851.png",
+    "color": "89f442",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "juventud": {
+    "displayName": "Juventud",
+    "shortName": "Juventud",
+    "abbreviation": "Juventud",
+    "espnId": "8416",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8416.png",
+    "color": null,
+    "alternateColor": null,
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "juventus": {
+    "displayName": "Juventus",
+    "shortName": "Juventus",
+    "abbreviation": "JUV",
+    "espnId": "111",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+    "color": "000000",
+    "alternateColor": "ffef32",
+    "leagues": [
+      "SA",
+      "CL"
+    ]
+  },
+  "kairat almaty": {
+    "displayName": "Kairat Almaty",
+    "shortName": "Kairat Almaty",
+    "abbreviation": "KAI",
+    "espnId": "2528",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2528.png",
+    "color": "FCEE33",
+    "alternateColor": "81c0ff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "kaiserslautern": {
+    "displayName": "Kaiserslautern",
+    "shortName": "Kaiserslautern",
+    "abbreviation": "FCK",
+    "espnId": "130",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/130.png",
+    "color": "8C273D",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "kaizer chiefs": {
+    "displayName": "Kaizer Chiefs",
+    "shortName": "Kaizer Chiefs",
+    "abbreviation": "KAI",
+    "espnId": "7081",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7081.png",
+    "color": "ffcc00",
+    "alternateColor": "300089",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "karagumruk": {
+    "displayName": "Fatih Karagümrük",
+    "shortName": "Karagümrük",
+    "abbreviation": "KAR",
+    "espnId": "20736",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20736.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "karlsruher": {
+    "displayName": "Karlsruher SC",
+    "shortName": "Karlsruher",
+    "abbreviation": "KSC",
+    "espnId": "4471",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4471.png",
+    "color": "2563B8",
+    "alternateColor": "2563B8",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "kashima antlers": {
+    "displayName": "Kashima Antlers",
+    "shortName": "Kashima",
+    "abbreviation": "KAN",
+    "espnId": "7115",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7115.png",
+    "color": "EF0107",
+    "alternateColor": "060040",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "kashiwa reysol": {
+    "displayName": "Kashiwa Reysol",
+    "shortName": "Kashiwa",
+    "abbreviation": "KRE",
+    "espnId": "7476",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7476.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "kasimpasa": {
+    "displayName": "Kasimpasa",
+    "shortName": "Kasimpasa",
+    "abbreviation": "KAS",
+    "espnId": "6870",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6870.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "kawasaki frontale": {
+    "displayName": "Kawasaki Frontale",
+    "shortName": "Kawasaki",
+    "abbreviation": "KAW",
+    "espnId": "7112",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7112.png",
+    "color": "b0d5fc",
+    "alternateColor": "a8a003",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "kayserispor": {
+    "displayName": "Kayserispor",
+    "shortName": "Kayserispor",
+    "abbreviation": "KAY",
+    "espnId": "3643",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3643.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "kf shkendija": {
+    "displayName": "KF Shkëndija",
+    "shortName": "KF Shkëndija",
+    "abbreviation": "SHK",
+    "espnId": "8151",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8151.png",
+    "color": "E91514",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "kocaelispor": {
+    "displayName": "Kocaelispor",
+    "shortName": "Kocaelispor",
+    "abbreviation": "KOC",
+    "espnId": "995",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/995.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "konyaspor": {
+    "displayName": "Konyaspor",
+    "shortName": "Konyaspor",
+    "abbreviation": "KNY",
+    "espnId": "7648",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7648.png",
+    "color": "288A00",
+    "alternateColor": "000000",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "kups kuopio": {
+    "displayName": "KuPS Kuopio",
+    "shortName": "KuPS Kuopio",
+    "abbreviation": "KUPS",
+    "espnId": "8169",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8169.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "kyoto sanga": {
+    "displayName": "Kyoto Sanga",
+    "shortName": "Kyoto Sanga",
+    "abbreviation": "KYO",
+    "espnId": "21361",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21361.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "la galaxy": {
+    "displayName": "LA Galaxy",
+    "shortName": "LA Galaxy",
+    "abbreviation": "LA",
+    "espnId": "187",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/187.png",
+    "color": "00235d",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "lanus": {
+    "displayName": "Lanús",
+    "shortName": "Lanús ",
+    "abbreviation": "LAN",
+    "espnId": "12",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12.png",
+    "color": "9f0000",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "lausanne sports": {
+    "displayName": "Lausanne Sports",
+    "shortName": "Lausanne Sports",
+    "abbreviation": "FCL",
+    "espnId": "11551",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11551.png",
+    "color": "000099",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "lazio": {
+    "displayName": "Lazio",
+    "shortName": "Lazio",
+    "abbreviation": "LAZ",
+    "espnId": "112",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png",
+    "color": "74bde7",
+    "alternateColor": "ffef32",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "le havre": {
+    "displayName": "Le Havre AC",
+    "shortName": "Le Havre AC",
+    "abbreviation": "HAC",
+    "espnId": "3236",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3236.png",
+    "color": "011F68",
+    "alternateColor": "ededed",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "lecce": {
+    "displayName": "Lecce",
+    "shortName": "Lecce",
+    "abbreviation": "LEC",
+    "espnId": "113",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/113.png",
+    "color": "e4002b",
+    "alternateColor": "08305d",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "lech poznan": {
+    "displayName": "Lech Poznan",
+    "shortName": "Lech Poznan",
+    "abbreviation": "LECH",
+    "espnId": "2990",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2990.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "leeds": {
+    "displayName": "Leeds United",
+    "shortName": "Leeds",
+    "abbreviation": "LEE",
+    "espnId": "357",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+    "color": "ffffff",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "legia warszawa": {
+    "displayName": "Legia Warsaw",
+    "shortName": "Legia Warsaw",
+    "abbreviation": "LEGI",
+    "espnId": "555",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/555.png",
+    "color": "2b6a36",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "leicester": {
+    "displayName": "Leicester City",
+    "shortName": "Leicester",
+    "abbreviation": "LEI",
+    "espnId": "375",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/375.png",
+    "color": "0202fb",
+    "alternateColor": "000000",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "leipzig": {
+    "displayName": "RB Leipzig",
+    "shortName": "RB Leipzig",
+    "abbreviation": "RBL",
+    "espnId": "11420",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png",
+    "color": "ffffff",
+    "alternateColor": "740c14",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "lens": {
+    "displayName": "Lens",
+    "shortName": "Lens",
+    "abbreviation": "RCL",
+    "espnId": "175",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/175.png",
+    "color": "E91514",
+    "alternateColor": "004c37",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "leon": {
+    "displayName": "León",
+    "shortName": "León",
+    "abbreviation": "LEO",
+    "espnId": "228",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
+    "color": "008000",
+    "alternateColor": "FFF61B",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "levante": {
+    "displayName": "Levante",
+    "shortName": "Levante",
+    "abbreviation": "LEV",
+    "espnId": "1538",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
+    "color": "C8142F",
+    "alternateColor": "000000",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "leverkusen": {
+    "displayName": "Bayer Leverkusen",
+    "shortName": "Leverkusen",
+    "abbreviation": "B04",
+    "espnId": "131",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png",
+    "color": "DA0308",
+    "alternateColor": "f9fbfc",
+    "leagues": [
+      "BL1",
+      "CL"
+    ]
+  },
+  "leyton orient": {
+    "displayName": "Leyton Orient",
+    "shortName": "Leyton Orient",
+    "abbreviation": "LEY",
+    "espnId": "309",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/309.png",
+    "color": "C8142F",
+    "alternateColor": "0e00f7",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "lille": {
+    "displayName": "Lille",
+    "shortName": "Lille",
+    "abbreviation": "LILL",
+    "espnId": "166",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png",
+    "color": "c2051b",
+    "alternateColor": "e2d3d7",
+    "leagues": [
+      "FL1",
+      "EL"
+    ]
+  },
+  "lincoln city": {
+    "displayName": "Lincoln City",
+    "shortName": "Lincoln City",
+    "abbreviation": "LCN",
+    "espnId": "314",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/314.png",
+    "color": "C8142F",
+    "alternateColor": "c6d4db",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "lincoln red imps": {
+    "displayName": "Lincoln Red Imps",
+    "shortName": "Red Imps",
+    "abbreviation": "LRI",
+    "espnId": "17856",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17856.png",
+    "color": "C60000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "liverpool": {
+    "displayName": "Liverpool",
+    "shortName": "Liverpool",
+    "abbreviation": "LIV",
+    "espnId": "364",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+    "color": "d11317",
+    "alternateColor": "132257",
+    "leagues": [
+      "PL",
+      "CL",
+      "CLI"
+    ]
+  },
+  "lorient": {
+    "displayName": "Lorient",
+    "shortName": "Lorient",
+    "abbreviation": "LOR",
+    "espnId": "273",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+    "color": "f46100",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "los angeles": {
+    "displayName": "LAFC",
+    "shortName": "LAFC",
+    "abbreviation": "LAFC",
+    "espnId": "18966",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18966.png",
+    "color": "000000",
+    "alternateColor": "c7a36f",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "ludogorets razgrad": {
+    "displayName": "Ludogorets Razgrad",
+    "shortName": "Ludogorets",
+    "abbreviation": "LUD",
+    "espnId": "13018",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/13018.png",
+    "color": "008000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "luton": {
+    "displayName": "Luton Town",
+    "shortName": "Luton",
+    "abbreviation": "LTN",
+    "espnId": "301",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/301.png",
+    "color": "ff4f00",
+    "alternateColor": "1D428A",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "lyon": {
+    "displayName": "Lyon",
+    "shortName": "Lyon",
+    "abbreviation": "LYON",
+    "espnId": "167",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/167.png",
+    "color": "ffffff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "FL1",
+      "EL"
+    ]
+  },
+  "maccabi tel aviv": {
+    "displayName": "Maccabi Tel-Aviv",
+    "shortName": "Maccabi Tel-Aviv",
+    "abbreviation": "MTA",
+    "espnId": "524",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/524.png",
+    "color": "ffff00",
+    "alternateColor": "020202",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "machida zelvia": {
+    "displayName": "Machida Zelvia",
+    "shortName": "Machida Zelvia",
+    "abbreviation": "ZEL",
+    "espnId": "22167",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22167.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "magesi": {
+    "displayName": "Magesi FC",
+    "shortName": "Magesi",
+    "abbreviation": "MAG",
+    "espnId": "18611",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18611.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "mainz": {
+    "displayName": "Mainz",
+    "shortName": "Mainz",
+    "abbreviation": "M05",
+    "espnId": "2950",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2950.png",
+    "color": "DA0308",
+    "alternateColor": "000055",
+    "leagues": [
+      "BL1",
+      "UECL"
+    ]
+  },
+  "mallorca": {
+    "displayName": "Mallorca",
+    "shortName": "Mallorca",
+    "abbreviation": "MLL",
+    "espnId": "84",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/84.png",
+    "color": "C8142F",
+    "alternateColor": "ccff00",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "malmo ff": {
+    "displayName": "Malmö FF",
+    "shortName": "Malmö",
+    "abbreviation": "MAL",
+    "espnId": "2720",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2720.png",
+    "color": "5699eb",
+    "alternateColor": "052a87",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "mamelodi sundowns": {
+    "displayName": "Mamelodi Sundowns",
+    "shortName": "M Sundowns",
+    "abbreviation": "MSU",
+    "espnId": "7084",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7084.png",
+    "color": "ffd700",
+    "alternateColor": "228b22",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "manchester city": {
+    "displayName": "Manchester City",
+    "shortName": "Man City",
+    "abbreviation": "MNC",
+    "espnId": "382",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+    "color": "99c5ea",
+    "alternateColor": "e6ff00",
+    "leagues": [
+      "PL",
+      "CL"
+    ]
+  },
+  "manchester united": {
+    "displayName": "Manchester United",
+    "shortName": "Man United",
+    "abbreviation": "MAN",
+    "espnId": "360",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+    "color": "da020e",
+    "alternateColor": "144992",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "mansfield town": {
+    "displayName": "Mansfield Town",
+    "shortName": "Mansfield",
+    "abbreviation": "MNF",
+    "espnId": "304",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/304.png",
+    "color": "FECD32",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "marseille": {
+    "displayName": "Marseille",
+    "shortName": "Marseille",
+    "abbreviation": "OLM",
+    "espnId": "176",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
+    "color": "ffffff",
+    "alternateColor": "011F68",
+    "leagues": [
+      "FL1",
+      "CL"
+    ]
+  },
+  "marumo gallants": {
+    "displayName": "Marumo Gallants",
+    "shortName": "Marumo",
+    "abbreviation": "MAR",
+    "espnId": "13317",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/13317.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "mazatlan": {
+    "displayName": "Mazatlán FC",
+    "shortName": "Mazatlán",
+    "abbreviation": "MAZ",
+    "espnId": "20702",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20702.png",
+    "color": "9400D3",
+    "alternateColor": "000000",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "metz": {
+    "displayName": "Metz",
+    "shortName": "Metz",
+    "abbreviation": "METZ",
+    "espnId": "177",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/177.png",
+    "color": "8C3140",
+    "alternateColor": "e6c168",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "middlesbrough": {
+    "displayName": "Middlesbrough",
+    "shortName": "Boro",
+    "abbreviation": "MID",
+    "espnId": "369",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/369.png",
+    "color": "f42727",
+    "alternateColor": "87cced",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "midtjylland": {
+    "displayName": "FC Midtjylland",
+    "shortName": "Midtjylland",
+    "abbreviation": "MID",
+    "espnId": "572",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/572.png",
+    "color": "000000",
+    "alternateColor": "ff0900",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "milan": {
+    "displayName": "AC Milan",
+    "shortName": "Milan",
+    "abbreviation": "MIL",
+    "espnId": "103",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png",
+    "color": "e4002b",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "millwall": {
+    "displayName": "Millwall",
+    "shortName": "Millwall",
+    "abbreviation": "MIL",
+    "espnId": "391",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
+    "color": "091453",
+    "alternateColor": "007066",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "minnesota united": {
+    "displayName": "Minnesota United FC",
+    "shortName": "Minnesota",
+    "abbreviation": "MIN",
+    "espnId": "17362",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17362.png",
+    "color": "000000",
+    "alternateColor": "9bcde4",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "mirassol": {
+    "displayName": "Mirassol",
+    "shortName": "Mirassol",
+    "abbreviation": "MIR",
+    "espnId": "9169",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9169.png",
+    "color": "FEDC00",
+    "alternateColor": "417505",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "mito hollyhock": {
+    "displayName": "Mito Hollyhock",
+    "shortName": "Mito Hollyhock",
+    "abbreviation": "MITO",
+    "espnId": "131701",
+    "logo": null,
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "monaco": {
+    "displayName": "AS Monaco",
+    "shortName": "Monaco",
+    "abbreviation": "MON",
+    "espnId": "174",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
+    "color": "E91514",
+    "alternateColor": "004c37",
+    "leagues": [
+      "FL1",
+      "CL"
+    ]
+  },
+  "monchengladbach": {
+    "displayName": "Borussia Mönchengladbach",
+    "shortName": "Gladbach",
+    "abbreviation": "BMG",
+    "espnId": "268",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/268.png",
+    "color": "ffffff",
+    "alternateColor": "03915c",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "monterrey": {
+    "displayName": "Monterrey",
+    "shortName": "Monterrey",
+    "abbreviation": "MTY",
+    "espnId": "220",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/220.png",
+    "color": "001C58",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "montreal": {
+    "displayName": "CF Montréal",
+    "shortName": "CF Montréal",
+    "abbreviation": "MTL",
+    "espnId": "9720",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9720.png",
+    "color": "003da6",
+    "alternateColor": "c1c5c8",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "moreirense": {
+    "displayName": "Moreirense",
+    "shortName": "Moreirense",
+    "abbreviation": "MFC",
+    "espnId": "3696",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png",
+    "color": "288A00",
+    "alternateColor": "000000",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "nac breda": {
+    "displayName": "NAC Breda",
+    "shortName": "NAC Breda",
+    "abbreviation": "NAC",
+    "espnId": "141",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/141.png",
+    "color": "FCEE33",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "nacional potosi": {
+    "displayName": "Nacional Potosí",
+    "shortName": "N Potosí",
+    "abbreviation": "POT",
+    "espnId": "10311",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10311.png",
+    "color": "212121",
+    "alternateColor": "C60000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "nagoya grampus": {
+    "displayName": "Nagoya Grampus",
+    "shortName": "Nagoya",
+    "abbreviation": "NAG",
+    "espnId": "7108",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7108.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "nantes": {
+    "displayName": "Nantes",
+    "shortName": "Nantes",
+    "abbreviation": "NAN",
+    "espnId": "165",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/165.png",
+    "color": "ffff00",
+    "alternateColor": "011F68",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "napoli": {
+    "displayName": "Napoli",
+    "shortName": "Napoli",
+    "abbreviation": "NAP",
+    "espnId": "114",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png",
+    "color": "0677d2",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA",
+      "CL"
+    ]
+  },
+  "nashville": {
+    "displayName": "Nashville SC",
+    "shortName": "Nashville",
+    "abbreviation": "NSH",
+    "espnId": "18986",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18986.png",
+    "color": "ece83a",
+    "alternateColor": "1f1646",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "nec nijmegen": {
+    "displayName": "NEC Nijmegen",
+    "shortName": "NEC",
+    "abbreviation": "NEC",
+    "espnId": "147",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/147.png",
+    "color": "ef2f24",
+    "alternateColor": "84aee7",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "necaxa": {
+    "displayName": "Necaxa",
+    "shortName": "Necaxa",
+    "abbreviation": "NCX",
+    "espnId": "229",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/229.png",
+    "color": "EF0107",
+    "alternateColor": "000000",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "neom": {
+    "displayName": "Neom SC",
+    "shortName": "Neom SC",
+    "abbreviation": "NEOM",
+    "espnId": "130899",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/130899.png",
+    "color": "259EEE",
+    "alternateColor": "FF9300",
+    "leagues": [
+      "SPL"
+    ]
+  },
+  "new england revolution": {
+    "displayName": "New England Revolution",
+    "shortName": "New England",
+    "abbreviation": "NE",
+    "espnId": "189",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/189.png",
+    "color": "022166",
+    "alternateColor": "ce0e2d",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "new york city": {
+    "displayName": "New York City FC",
+    "shortName": "NYCFC",
+    "abbreviation": "NYC",
+    "espnId": "17606",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17606.png",
+    "color": "9fd2ff",
+    "alternateColor": "000229",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "newcastle": {
+    "displayName": "Newcastle United",
+    "shortName": "Newcastle",
+    "abbreviation": "NEW",
+    "espnId": "361",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+    "color": "000000",
+    "alternateColor": "cd1937",
+    "leagues": [
+      "PL",
+      "CL"
+    ]
+  },
+  "newells old boys": {
+    "displayName": "Newell's Old Boys",
+    "shortName": "Newell's",
+    "abbreviation": "NOB",
+    "espnId": "14",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "nice": {
+    "displayName": "Nice",
+    "shortName": "Nice",
+    "abbreviation": "NICE",
+    "espnId": "2502",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2502.png",
+    "color": "ef2f24",
+    "alternateColor": "e2d3d7",
+    "leagues": [
+      "FL1",
+      "EL"
+    ]
+  },
+  "nk celje": {
+    "displayName": "NK Celje",
+    "shortName": "NK Celje",
+    "abbreviation": "NKC",
+    "espnId": "3362",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3362.png",
+    "color": "000099",
+    "alternateColor": "ff6600",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "noah": {
+    "displayName": "FC Noah",
+    "shortName": "FC Noah",
+    "abbreviation": "NOA",
+    "espnId": "20712",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20712.png",
+    "color": "000000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "northampton town": {
+    "displayName": "Northampton Town",
+    "shortName": "Northampton",
+    "abbreviation": "NHT",
+    "espnId": "353",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/353.png",
+    "color": "8E003B",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "norwich": {
+    "displayName": "Norwich City",
+    "shortName": "Norwich City",
+    "abbreviation": "NOR",
+    "espnId": "381",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/381.png",
+    "color": "ffff00",
+    "alternateColor": "1D428A",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "nottingham": {
+    "displayName": "Nottingham Forest",
+    "shortName": "Nottm Forest",
+    "abbreviation": "NFO",
+    "espnId": "393",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+    "color": "c8102e",
+    "alternateColor": "132257",
+    "leagues": [
+      "PL",
+      "EL"
+    ]
+  },
+  "nurnberg": {
+    "displayName": "1. FC Nürnberg",
+    "shortName": "1. FC Nürnberg",
+    "abbreviation": "FCN",
+    "espnId": "269",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/269.png",
+    "color": "9f0000",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "ohiggins": {
+    "displayName": "O'Higgins",
+    "shortName": "O'Higgins",
+    "abbreviation": "OHI",
+    "espnId": "6072",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6072.png",
+    "color": "517ab7",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "olympiacos": {
+    "displayName": "Olympiacos",
+    "shortName": "Olympiacos",
+    "abbreviation": "OLY",
+    "espnId": "435",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/435.png",
+    "color": "d01729",
+    "alternateColor": "0202fb",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "omonia nicosia": {
+    "displayName": "Omonia Nicosia",
+    "shortName": "Omonia",
+    "abbreviation": "OMON",
+    "espnId": "617",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/617.png",
+    "color": "025719",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "orbit college": {
+    "displayName": "Orbit College",
+    "shortName": "Orbit",
+    "abbreviation": "ORB",
+    "espnId": "19000",
+    "logo": null,
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "orlando city": {
+    "displayName": "Orlando City SC",
+    "shortName": "Orlando",
+    "abbreviation": "ORL",
+    "espnId": "12011",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12011.png",
+    "color": "60269e",
+    "alternateColor": "f0d283",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "orlando pirates": {
+    "displayName": "Orlando Pirates",
+    "shortName": "O Pirates",
+    "abbreviation": "ORL",
+    "espnId": "7085",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7085.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "osasuna": {
+    "displayName": "Osasuna",
+    "shortName": "Osasuna",
+    "abbreviation": "OSA",
+    "espnId": "97",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
+    "color": "cd0000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "oxford united": {
+    "displayName": "Oxford United",
+    "shortName": "Oxford Utd",
+    "abbreviation": "OXF",
+    "espnId": "311",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/311.png",
+    "color": "ffff00",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "pachuca": {
+    "displayName": "Pachuca",
+    "shortName": "Pachuca",
+    "abbreviation": "PAC",
+    "espnId": "234",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/234.png",
+    "color": "001C58",
+    "alternateColor": "02b0d0",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "paderborn 07": {
+    "displayName": "SC Paderborn 07",
+    "shortName": "Paderborn",
+    "abbreviation": "SCP",
+    "espnId": "3307",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3307.png",
+    "color": "0000dd",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "pafos": {
+    "displayName": "Pafos",
+    "shortName": "Pafos",
+    "abbreviation": "PAF",
+    "espnId": "22281",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22281.png",
+    "color": "82c0fe",
+    "alternateColor": "003399",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "palmeiras": {
+    "displayName": "Palmeiras",
+    "shortName": "Palmeiras",
+    "abbreviation": "PAL",
+    "espnId": "2029",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
+    "color": "417505",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "panathinaikos": {
+    "displayName": "Panathinaikos",
+    "shortName": "Panathinaikos",
+    "abbreviation": "PAO",
+    "espnId": "443",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/443.png",
+    "color": "2b6a36",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "paok salonika": {
+    "displayName": "PAOK Salonika",
+    "shortName": "PAOK",
+    "abbreviation": "PAOK",
+    "espnId": "605",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/605.png",
+    "color": "000000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "paris": {
+    "displayName": "Paris FC",
+    "shortName": "Paris FC",
+    "abbreviation": "PAR",
+    "espnId": "6851",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "paris saint germain": {
+    "displayName": "Paris Saint-Germain",
+    "shortName": "PSG",
+    "abbreviation": "PSG",
+    "espnId": "160",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+    "color": "011F68",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "FL1",
+      "CL"
+    ]
+  },
+  "parma": {
+    "displayName": "Parma",
+    "shortName": "Parma",
+    "abbreviation": "PAR",
+    "espnId": "115",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/115.png",
+    "color": "19161D",
+    "alternateColor": "ffdd30",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "pec zwolle": {
+    "displayName": "PEC Zwolle",
+    "shortName": "PEC Zwolle",
+    "abbreviation": "PEC",
+    "espnId": "2565",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2565.png",
+    "color": "0000d4",
+    "alternateColor": "000000",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "peterborough united": {
+    "displayName": "Peterborough United",
+    "shortName": "Peterborough",
+    "abbreviation": "PET",
+    "espnId": "342",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/342.png",
+    "color": "0000fa",
+    "alternateColor": "ebebeb",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "philadelphia union": {
+    "displayName": "Philadelphia Union",
+    "shortName": "Philadelphia",
+    "abbreviation": "PHI",
+    "espnId": "10739",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10739.png",
+    "color": "051f31",
+    "alternateColor": "e0d0a6",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "pisa": {
+    "displayName": "Pisa",
+    "shortName": "Pisa",
+    "abbreviation": "PIS",
+    "espnId": "3956",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3956.png",
+    "color": "1a1a1a",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "platense": {
+    "displayName": "Platense",
+    "shortName": "Platense",
+    "abbreviation": "PLA",
+    "espnId": "7764",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "plymouth argyle": {
+    "displayName": "Plymouth Argyle",
+    "shortName": "Plymouth",
+    "abbreviation": "PLY",
+    "espnId": "307",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/307.png",
+    "color": "003e00",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "polokwane city": {
+    "displayName": "Polokwane City",
+    "shortName": "Polokwane",
+    "abbreviation": "PFC",
+    "espnId": "7099",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7099.png",
+    "color": "ff7f00",
+    "alternateColor": "00ffff",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "port vale": {
+    "displayName": "Port Vale",
+    "shortName": "Port Vale",
+    "abbreviation": "PTV",
+    "espnId": "348",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/348.png",
+    "color": "ffffff",
+    "alternateColor": "FECD32",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "portland timbers": {
+    "displayName": "Portland Timbers",
+    "shortName": "Portland",
+    "abbreviation": "POR",
+    "espnId": "9723",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9723.png",
+    "color": "2c5234",
+    "alternateColor": "c99700",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "porto": {
+    "displayName": "FC Porto",
+    "shortName": "FC Porto",
+    "abbreviation": "FCP",
+    "espnId": "437",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png",
+    "color": "0000dd",
+    "alternateColor": "ffa000",
+    "leagues": [
+      "EL",
+      "PPL"
+    ]
+  },
+  "portsmouth": {
+    "displayName": "Portsmouth",
+    "shortName": "Portsmouth",
+    "abbreviation": "POR",
+    "espnId": "385",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/385.png",
+    "color": "0000fa",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "preston ne": {
+    "displayName": "Preston North End",
+    "shortName": "Preston",
+    "abbreviation": "PNE",
+    "espnId": "394",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/394.png",
+    "color": "ffffff",
+    "alternateColor": "87cced",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "preussen munster": {
+    "displayName": "Preußen Münster",
+    "shortName": "Preußen Münster",
+    "abbreviation": "PRM",
+    "espnId": "9867",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9867.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "psv": {
+    "displayName": "PSV Eindhoven",
+    "shortName": "PSV",
+    "abbreviation": "PSV",
+    "espnId": "148",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/148.png",
+    "color": "ef2f24",
+    "alternateColor": "000000",
+    "leagues": [
+      "CL",
+      "DED"
+    ]
+  },
+  "puebla": {
+    "displayName": "Puebla",
+    "shortName": "Puebla",
+    "abbreviation": "PUE",
+    "espnId": "231",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/231.png",
+    "color": "ffffff",
+    "alternateColor": "0032a8",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "pumas unam": {
+    "displayName": "Pumas UNAM",
+    "shortName": "UNAM",
+    "abbreviation": "UNAM",
+    "espnId": "233",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/233.png",
+    "color": "ffffff",
+    "alternateColor": "060040",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "qarabag agdam": {
+    "displayName": "FK Qarabag",
+    "shortName": "FK Qarabag",
+    "abbreviation": "QAR",
+    "espnId": "10414",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10414.png",
+    "color": "000000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "qpr": {
+    "displayName": "Queens Park Rangers",
+    "shortName": "QPR",
+    "abbreviation": "QPR",
+    "espnId": "334",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/334.png",
+    "color": "0000d4",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "queretaro": {
+    "displayName": "Querétaro",
+    "shortName": "Queretaro",
+    "abbreviation": "QRO",
+    "espnId": "222",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/222.png",
+    "color": "212121",
+    "alternateColor": "02b0d0",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "racing club": {
+    "displayName": "Racing Club",
+    "shortName": "Racing ",
+    "abbreviation": "RAC",
+    "espnId": "15",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15.png",
+    "color": "409fff",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "racing genk": {
+    "displayName": "Racing Genk",
+    "shortName": "Genk",
+    "abbreviation": "GENK",
+    "espnId": "938",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/938.png",
+    "color": "0000ff",
+    "alternateColor": "cccccc",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "rakow": {
+    "displayName": "Raków Czestochowa",
+    "shortName": "Raków",
+    "abbreviation": "RAK",
+    "espnId": "21005",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21005.png",
+    "color": "EE2E24",
+    "alternateColor": "164BA0",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "rangers": {
+    "displayName": "Rangers",
+    "shortName": "Rangers",
+    "abbreviation": "RAN",
+    "espnId": "257",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/257.png",
+    "color": "0046ff",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "rapid vienna": {
+    "displayName": "Rapid Vienna",
+    "shortName": "Rapid Vienna",
+    "abbreviation": "VIE",
+    "espnId": "519",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/519.png",
+    "color": "2b6a36",
+    "alternateColor": "dc1f26",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "rayo vallecano": {
+    "displayName": "Rayo Vallecano",
+    "shortName": "Rayo",
+    "abbreviation": "RAY",
+    "espnId": "101",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+    "color": "ffffff",
+    "alternateColor": "cd0000",
+    "leagues": [
+      "PD",
+      "UECL"
+    ]
+  },
+  "reading": {
+    "displayName": "Reading",
+    "shortName": "Reading",
+    "abbreviation": "REA",
+    "espnId": "338",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/338.png",
+    "color": "0000fa",
+    "alternateColor": "e4c8de",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "real betis": {
+    "displayName": "Real Betis",
+    "shortName": "Betis",
+    "abbreviation": "BET",
+    "espnId": "244",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+    "color": "288A00",
+    "alternateColor": "ccff00",
+    "leagues": [
+      "PD",
+      "EL"
+    ]
+  },
+  "real madrid": {
+    "displayName": "Real Madrid",
+    "shortName": "Real Madrid",
+    "abbreviation": "RMA",
+    "espnId": "86",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+    "color": "ffffff",
+    "alternateColor": "f28800",
+    "leagues": [
+      "PD",
+      "CL"
+    ]
+  },
+  "real oviedo": {
+    "displayName": "Real Oviedo",
+    "shortName": "Real Oviedo",
+    "abbreviation": "OVI",
+    "espnId": "92",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/92.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "real salt lake": {
+    "displayName": "Real Salt Lake",
+    "shortName": "Salt Lake",
+    "abbreviation": "RSL",
+    "espnId": "4771",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4771.png",
+    "color": "a32035",
+    "alternateColor": "daa900",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "real sociedad": {
+    "displayName": "Real Sociedad",
+    "shortName": "Real Sociedad",
+    "abbreviation": "RSO",
+    "espnId": "89",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+    "color": "3366CC",
+    "alternateColor": "ffdd00",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "red bull new york": {
+    "displayName": "Red Bull New York",
+    "shortName": "Red Bull NY",
+    "abbreviation": "RBNY",
+    "espnId": "190",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/190.png",
+    "color": "ba0c2f",
+    "alternateColor": "ffc72c",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "red star": {
+    "displayName": "Red Star Belgrade",
+    "shortName": "Red Star",
+    "abbreviation": "RSB",
+    "espnId": "2290",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2290.png",
+    "color": "FF0000",
+    "alternateColor": "0000dd",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "remo": {
+    "displayName": "Remo",
+    "shortName": "Remo",
+    "abbreviation": "REMO",
+    "espnId": "4936",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4936.png",
+    "color": "265891",
+    "alternateColor": "fafafa",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "richards bay": {
+    "displayName": "Richards Bay",
+    "shortName": "Richards Bay",
+    "abbreviation": "RBFC",
+    "espnId": "18825",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18825.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "rijeka": {
+    "displayName": "Rijeka",
+    "shortName": "Rijeka",
+    "abbreviation": "RIJE",
+    "espnId": "2988",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2988.png",
+    "color": "42BEFD",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "rio ave": {
+    "displayName": "Rio Ave",
+    "shortName": "Rio Ave",
+    "abbreviation": "RAFC",
+    "espnId": "3822",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3822.png",
+    "color": "3b8649",
+    "alternateColor": "FF621A",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "river plate": {
+    "displayName": "River Plate",
+    "shortName": "River Plate",
+    "abbreviation": "RIV",
+    "espnId": "16",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+    "color": "C60000",
+    "alternateColor": "792DCD",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "roma": {
+    "displayName": "AS Roma",
+    "shortName": "AS Roma",
+    "abbreviation": "ROMA",
+    "espnId": "104",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png",
+    "color": "990a2c",
+    "alternateColor": "eae9e7",
+    "leagues": [
+      "SA",
+      "EL"
+    ]
+  },
+  "rosario central": {
+    "displayName": "Rosario Central",
+    "shortName": "Rosario Central",
+    "abbreviation": "ROS",
+    "espnId": "17",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+    "color": "ffff00",
+    "alternateColor": "792DCD",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "rotherham united": {
+    "displayName": "Rotherham United",
+    "shortName": "Rotherham",
+    "abbreviation": "ROT",
+    "espnId": "402",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/402.png",
+    "color": "f42727",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "salzburg": {
+    "displayName": "RB Salzburg",
+    "shortName": "RB Salzburg",
+    "abbreviation": "SLZ",
+    "espnId": "2790",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2790.png",
+    "color": "d82c3a",
+    "alternateColor": "052a87",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "samsunspor": {
+    "displayName": "Samsunspor",
+    "shortName": "Samsunspor",
+    "abbreviation": "SAM",
+    "espnId": "11429",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11429.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL",
+      "TSL"
+    ]
+  },
+  "san diego": {
+    "displayName": "San Diego FC",
+    "shortName": "San Diego",
+    "abbreviation": "SD",
+    "espnId": "22529",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22529.png",
+    "color": "697a7C",
+    "alternateColor": "F89E1A",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "san jose earthquakes": {
+    "displayName": "San Jose Earthquakes",
+    "shortName": "San Jose",
+    "abbreviation": "SJ",
+    "espnId": "191",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/191.png",
+    "color": "003da6",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "san lorenzo": {
+    "displayName": "San Lorenzo",
+    "shortName": "San Lorenzo ",
+    "abbreviation": "SLO",
+    "espnId": "18",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18.png",
+    "color": "0060f0",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "sanfrecce hiroshima": {
+    "displayName": "Sanfrecce Hiroshima",
+    "shortName": "Sanfreece",
+    "abbreviation": "SAN",
+    "espnId": "7114",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7114.png",
+    "color": "69519F",
+    "alternateColor": "F9BED4",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "santa clara": {
+    "displayName": "Santa Clara",
+    "shortName": "Santa Clara",
+    "abbreviation": "CDSC",
+    "espnId": "12215",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12215.png",
+    "color": "C60000",
+    "alternateColor": "ddbf64",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "santos": {
+    "displayName": "Santos",
+    "shortName": "Santos",
+    "abbreviation": "SAN",
+    "espnId": "2674",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2674.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA",
+      "LMX"
+    ]
+  },
+  "sao paulo": {
+    "displayName": "São Paulo",
+    "shortName": "São Paulo",
+    "abbreviation": "SAO",
+    "espnId": "2026",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "sarmiento junin": {
+    "displayName": "Sarmiento (Junín)",
+    "shortName": "Sarmiento (J)",
+    "abbreviation": "SARM",
+    "espnId": "10158",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10158.png",
+    "color": "288A00",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "sassuolo": {
+    "displayName": "Sassuolo",
+    "shortName": "Sassuolo",
+    "abbreviation": "SAS",
+    "espnId": "3997",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3997.png",
+    "color": "0fa653",
+    "alternateColor": "000000",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "schalke 04": {
+    "displayName": "Schalke 04",
+    "shortName": "Schalke",
+    "abbreviation": "S04",
+    "espnId": "133",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/133.png",
+    "color": "0000dd",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "seattle sounders": {
+    "displayName": "Seattle Sounders FC",
+    "shortName": "Seattle",
+    "abbreviation": "SEA",
+    "espnId": "9726",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9726.png",
+    "color": "2dc84d",
+    "alternateColor": "0033a0",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "sekhukhune united": {
+    "displayName": "Sekhukhune United",
+    "shortName": "Sekhukhune Utd",
+    "abbreviation": "SEK",
+    "espnId": "20814",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20814.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "sevilla": {
+    "displayName": "Sevilla",
+    "shortName": "Sevilla",
+    "abbreviation": "SEV",
+    "espnId": "243",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
+    "color": "ffffff",
+    "alternateColor": "d81022",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "shakhtar donetsk": {
+    "displayName": "Shakhtar Donetsk",
+    "shortName": "Shakhtar",
+    "abbreviation": "SHK",
+    "espnId": "493",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/493.png",
+    "color": "ff5900",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "shamrock rovers": {
+    "displayName": "Shamrock Rovers",
+    "shortName": "Shamrock",
+    "abbreviation": "SHR",
+    "espnId": "2564",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2564.png",
+    "color": "288A00",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "sheffield utd": {
+    "displayName": "Sheffield United",
+    "shortName": "Sheffield Utd",
+    "abbreviation": "SHU",
+    "espnId": "398",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/398.png",
+    "color": "f42727",
+    "alternateColor": "1D428A",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "sheffield wednesday": {
+    "displayName": "Sheffield Wednesday",
+    "shortName": "Sheffield Wed",
+    "abbreviation": "SHW",
+    "espnId": "399",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/399.png",
+    "color": "0000ff",
+    "alternateColor": "ff4f00",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "shelbourne": {
+    "displayName": "Shelbourne",
+    "shortName": "Shelbourne",
+    "abbreviation": "SHE",
+    "espnId": "20297",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20297.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "shimizu s pulse": {
+    "displayName": "Shimizu S-Pulse",
+    "shortName": "Shimizu",
+    "abbreviation": "SHI",
+    "espnId": "7104",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7104.png",
+    "color": "ed561d",
+    "alternateColor": "eebe21",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "sigma olomouc": {
+    "displayName": "Sigma Olomouc",
+    "shortName": "Sigma Olomouc",
+    "abbreviation": "SIG",
+    "espnId": "609",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/609.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "siwelele": {
+    "displayName": "Siwelele",
+    "shortName": "Siwelele",
+    "abbreviation": "SIW",
+    "espnId": "131361",
+    "logo": null,
+    "color": "057932",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "slavia praha": {
+    "displayName": "Slavia Prague",
+    "shortName": "Slavia Prague",
+    "abbreviation": "SLP",
+    "espnId": "494",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/494.png",
+    "color": "dc1f26",
+    "alternateColor": "81c0ff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "slovan bratislava": {
+    "displayName": "Slovan Bratislava",
+    "shortName": "S Bratislava",
+    "abbreviation": "SLB",
+    "espnId": "521",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/521.png",
+    "color": "81c0ff",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "southampton": {
+    "displayName": "Southampton",
+    "shortName": "Southampton",
+    "abbreviation": "SOU",
+    "espnId": "376",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/376.png",
+    "color": "ED1A3B",
+    "alternateColor": "f1ee13",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "sparta praha": {
+    "displayName": "Sparta Prague",
+    "shortName": "Sparta",
+    "abbreviation": "SPP",
+    "espnId": "433",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/433.png",
+    "color": "791b29",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "UECL"
+    ]
+  },
+  "sparta rotterdam": {
+    "displayName": "Sparta Rotterdam",
+    "shortName": "Sparta",
+    "abbreviation": "SPA",
+    "espnId": "151",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/151.png",
+    "color": "F31522",
+    "alternateColor": "84aee7",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "sporting": {
+    "displayName": "Sporting CP",
+    "shortName": "Sporting",
+    "abbreviation": "SCP",
+    "espnId": "2250",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png",
+    "color": "008127",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL",
+      "PPL"
+    ]
+  },
+  "sporting cristal": {
+    "displayName": "Sporting Cristal",
+    "shortName": "Cristal",
+    "abbreviation": "SCR",
+    "espnId": "2673",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2673.png",
+    "color": "3bb8e2",
+    "alternateColor": "000000",
+    "leagues": [
+      "CLI"
+    ]
+  },
+  "sporting kansas city": {
+    "displayName": "Sporting Kansas City",
+    "shortName": "Kansas City",
+    "abbreviation": "SKC",
+    "espnId": "186",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/186.png",
+    "color": "a7c6ed",
+    "alternateColor": "0a2240",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "spvgg greuther furth": {
+    "displayName": "SpVgg Greuther Fürth",
+    "shortName": "Greuther Furth",
+    "abbreviation": "SGF",
+    "espnId": "3070",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3070.png",
+    "color": "288A00",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "st louis city": {
+    "displayName": "St. Louis CITY SC",
+    "shortName": "St. Louis",
+    "abbreviation": "STL",
+    "espnId": "21812",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21812.png",
+    "color": "ec1458",
+    "alternateColor": "001544",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "st pauli": {
+    "displayName": "St. Pauli",
+    "shortName": "St. Pauli",
+    "abbreviation": "STP",
+    "espnId": "270",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/270.png",
+    "color": "442e23",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "stade rennais": {
+    "displayName": "Stade Rennais",
+    "shortName": "Rennes",
+    "abbreviation": "REN",
+    "espnId": "169",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/169.png",
+    "color": "ef2f24",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "stellenbosch": {
+    "displayName": "Stellenbosch",
+    "shortName": "Stellenbosch",
+    "abbreviation": "STE",
+    "espnId": "18615",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18615.png",
+    "color": "a11b1b",
+    "alternateColor": "fee515",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "stevenage": {
+    "displayName": "Stevenage",
+    "shortName": "Stevenage",
+    "abbreviation": "STE",
+    "espnId": "285",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/285.png",
+    "color": "ffffff",
+    "alternateColor": "091453",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "stockport county": {
+    "displayName": "Stockport County",
+    "shortName": "Stockport",
+    "abbreviation": "STO",
+    "espnId": "400",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/400.png",
+    "color": "0000FF",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "stoke": {
+    "displayName": "Stoke City",
+    "shortName": "Stoke",
+    "abbreviation": "STK",
+    "espnId": "336",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+    "color": "f42727",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "strasbourg": {
+    "displayName": "Strasbourg",
+    "shortName": "Strasbourg",
+    "abbreviation": "STR",
+    "espnId": "180",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/180.png",
+    "color": "0000bf",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "FL1",
+      "UECL"
+    ]
+  },
+  "sturm graz": {
+    "displayName": "SK Sturm Graz",
+    "shortName": "Sturm Graz",
+    "abbreviation": "STG",
+    "espnId": "3746",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3746.png",
+    "color": "ffffff",
+    "alternateColor": "000000",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "stuttgart": {
+    "displayName": "VfB Stuttgart",
+    "shortName": "Stuttgart",
+    "abbreviation": "VFB",
+    "espnId": "134",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png",
+    "color": "ffffff",
+    "alternateColor": "DA0308",
+    "leagues": [
+      "BL1",
+      "EL"
+    ]
+  },
+  "sunderland": {
+    "displayName": "Sunderland",
+    "shortName": "Sunderland",
+    "abbreviation": "SUN",
+    "espnId": "366",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+    "color": "EB172B",
+    "alternateColor": "87cced",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "sv 07 elversberg": {
+    "displayName": "SV 07 Elversberg",
+    "shortName": "Elversberg",
+    "abbreviation": "ELV",
+    "espnId": "10388",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10388.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "swansea": {
+    "displayName": "Swansea City",
+    "shortName": "Swansea",
+    "abbreviation": "SWA",
+    "espnId": "318",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/318.png",
+    "color": "ffffff",
+    "alternateColor": "1D428A",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "talleres cordoba": {
+    "displayName": "Talleres (Córdoba)",
+    "shortName": "Talleres ",
+    "abbreviation": "TALL",
+    "espnId": "19",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "telstar": {
+    "displayName": "Telstar",
+    "shortName": "Telstar",
+    "abbreviation": "TEL",
+    "espnId": "3735",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3735.png",
+    "color": "C60000",
+    "alternateColor": "FCEE33",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "tigre": {
+    "displayName": "Tigre",
+    "shortName": "Tigre",
+    "abbreviation": "TIG",
+    "espnId": "7767",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7767.png",
+    "color": "C60000",
+    "alternateColor": "792DCD",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "tigres uanl": {
+    "displayName": "Tigres UANL",
+    "shortName": "Tigres",
+    "abbreviation": "UANL",
+    "espnId": "232",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/232.png",
+    "color": "ffd011",
+    "alternateColor": "0000ff",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "tijuana": {
+    "displayName": "Tijuana",
+    "shortName": "Tijuana",
+    "abbreviation": "TIJ",
+    "espnId": "10125",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10125.png",
+    "color": "EF0107",
+    "alternateColor": "e1e1e1",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "tokyo": {
+    "displayName": "FC Tokyo",
+    "shortName": "FC Tokyo",
+    "abbreviation": "FCT",
+    "espnId": "3384",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3384.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "tokyo verdy 1969": {
+    "displayName": "Tokyo Verdy 1969",
+    "shortName": "Tokyo Verdy",
+    "abbreviation": "TYKV",
+    "espnId": "3393",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3393.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "toluca": {
+    "displayName": "Toluca",
+    "shortName": "Toluca",
+    "abbreviation": "TOL",
+    "espnId": "223",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/223.png",
+    "color": "EF0107",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "LMX"
+    ]
+  },
+  "tondela": {
+    "displayName": "Tondela",
+    "shortName": "Tondela",
+    "abbreviation": "CDT",
+    "espnId": "12706",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12706.png",
+    "color": "ffea01",
+    "alternateColor": "293dc2",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "torino": {
+    "displayName": "Torino",
+    "shortName": "Torino",
+    "abbreviation": "TOR",
+    "espnId": "239",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png",
+    "color": "9f0000",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "toronto": {
+    "displayName": "Toronto FC",
+    "shortName": "Toronto",
+    "abbreviation": "TOR",
+    "espnId": "7318",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7318.png",
+    "color": "aa182c",
+    "alternateColor": "a2a9ad",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "tottenham": {
+    "displayName": "Tottenham Hotspur",
+    "shortName": "Spurs",
+    "abbreviation": "TOT",
+    "espnId": "367",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+    "color": "ffffff",
+    "alternateColor": "9bafd8",
+    "leagues": [
+      "PL",
+      "CL"
+    ]
+  },
+  "toulouse": {
+    "displayName": "Toulouse",
+    "shortName": "Toulouse",
+    "abbreviation": "TOU",
+    "espnId": "179",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/179.png",
+    "color": "560080",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "FL1"
+    ]
+  },
+  "trabzonspor": {
+    "displayName": "Trabzonspor",
+    "shortName": "Trabzonspor",
+    "abbreviation": "TRAB",
+    "espnId": "997",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/997.png",
+    "color": "5699eb",
+    "alternateColor": "8E003B",
+    "leagues": [
+      "TSL"
+    ]
+  },
+  "ts galaxy": {
+    "displayName": "TS Galaxy",
+    "shortName": "TS Galaxy",
+    "abbreviation": "TSG",
+    "espnId": "19298",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19298.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ZAP",
+      "SAPL"
+    ]
+  },
+  "tsv eintracht braunschweig": {
+    "displayName": "TSV Eintracht Braunschweig",
+    "shortName": "E Braunschweig",
+    "abbreviation": "EBS",
+    "espnId": "3067",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3067.png",
+    "color": "ffde16",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "twente": {
+    "displayName": "FC Twente",
+    "shortName": "FC Twente",
+    "abbreviation": "TWE",
+    "espnId": "152",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/152.png",
+    "color": "F31522",
+    "alternateColor": "9df9f7",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "udinese": {
+    "displayName": "Udinese",
+    "shortName": "Udinese",
+    "abbreviation": "UDI",
+    "espnId": "118",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/118.png",
+    "color": "19161D",
+    "alternateColor": "ffef32",
+    "leagues": [
+      "SA"
+    ]
+  },
+  "union santa fe": {
+    "displayName": "Unión (Santa Fe)",
+    "shortName": "Unión (SF)",
+    "abbreviation": "USF",
+    "espnId": "20",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20.png",
+    "color": "C60000",
+    "alternateColor": "000000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "union st gilloise": {
+    "displayName": "Union St.-Gilloise",
+    "shortName": "Union SG",
+    "abbreviation": "USG",
+    "espnId": "5807",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5807.png",
+    "color": "FCEE33",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "CL"
+    ]
+  },
+  "urawa red diamonds": {
+    "displayName": "Urawa Red Diamonds",
+    "shortName": "Urawa Reds",
+    "abbreviation": "URA",
+    "espnId": "3385",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3385.png",
+    "color": "e5370b",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "utrecht": {
+    "displayName": "FC Utrecht",
+    "shortName": "FC Utrecht",
+    "abbreviation": "UTR",
+    "espnId": "153",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/153.png",
+    "color": "F31522",
+    "alternateColor": "1a316b",
+    "leagues": [
+      "EL",
+      "DED"
+    ]
+  },
+  "v varen nagasaki": {
+    "displayName": "V-Varen Nagasaki",
+    "shortName": "V-Varen",
+    "abbreviation": "VVN",
+    "espnId": "19001",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19001.png",
+    "color": "000000",
+    "alternateColor": "C60000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "valencia": {
+    "displayName": "Valencia",
+    "shortName": "Valencia",
+    "abbreviation": "VAL",
+    "espnId": "94",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+    "color": "ffffff",
+    "alternateColor": "004996",
+    "leagues": [
+      "PD"
+    ]
+  },
+  "vancouver whitecaps": {
+    "displayName": "Vancouver Whitecaps",
+    "shortName": "Vancouver",
+    "abbreviation": "VAN",
+    "espnId": "9727",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9727.png",
+    "color": "ffffff",
+    "alternateColor": "12284c",
+    "leagues": [
+      "MLS"
+    ]
+  },
+  "vasco da gama": {
+    "displayName": "Vasco da Gama",
+    "shortName": "Vasco",
+    "abbreviation": "VAS",
+    "espnId": "3454",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3454.png",
+    "color": "000000",
+    "alternateColor": "fafafc",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "velez sarsfield": {
+    "displayName": "Vélez Sarsfield",
+    "shortName": "Vélez ",
+    "abbreviation": "VEL",
+    "espnId": "21",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png",
+    "color": "0070b0",
+    "alternateColor": "C60000",
+    "leagues": [
+      "ASL"
+    ]
+  },
+  "vfl bochum": {
+    "displayName": "VfL Bochum",
+    "shortName": "Bochum",
+    "abbreviation": "BOC",
+    "espnId": "121",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/121.png",
+    "color": "000055",
+    "alternateColor": "aac4f2",
+    "leagues": [
+      "BL2"
+    ]
+  },
+  "viktoria plzen": {
+    "displayName": "Viktoria Plzen",
+    "shortName": "Viktoria Plzen",
+    "abbreviation": "PLZ",
+    "espnId": "11706",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11706.png",
+    "color": "0000dd",
+    "alternateColor": "000000",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "villarreal": {
+    "displayName": "Villarreal",
+    "shortName": "Villarreal",
+    "abbreviation": "VIL",
+    "espnId": "102",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+    "color": "ffff00",
+    "alternateColor": "6cace4",
+    "leagues": [
+      "PD",
+      "CL"
+    ]
+  },
+  "vissel kobe": {
+    "displayName": "Vissel Kobe",
+    "shortName": "Vissel Kobe",
+    "abbreviation": "VIS",
+    "espnId": "7477",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7477.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "vitoria": {
+    "displayName": "Vitória",
+    "shortName": "Vitória",
+    "abbreviation": "VIT",
+    "espnId": "3457",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3457.png",
+    "color": "C6101C",
+    "alternateColor": "C60000",
+    "leagues": [
+      "BSA"
+    ]
+  },
+  "vitoria de guimaraes": {
+    "displayName": "Vitória de Guimaraes",
+    "shortName": "Vitória ",
+    "abbreviation": "VSC",
+    "espnId": "5309",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5309.png",
+    "color": "ffffff",
+    "alternateColor": "000000",
+    "leagues": [
+      "PPL"
+    ]
+  },
+  "volendam": {
+    "displayName": "FC Volendam",
+    "shortName": "FC Volendam",
+    "abbreviation": "VOL",
+    "espnId": "2727",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2727.png",
+    "color": "F7AA25",
+    "alternateColor": "9de1ff",
+    "leagues": [
+      "DED"
+    ]
+  },
+  "watford": {
+    "displayName": "Watford",
+    "shortName": "Watford",
+    "abbreviation": "WAT",
+    "espnId": "395",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/395.png",
+    "color": "ffff00",
+    "alternateColor": "1D428A",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "werder bremen": {
+    "displayName": "Werder Bremen",
+    "shortName": "Bremen",
+    "abbreviation": "SVW",
+    "espnId": "137",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/137.png",
+    "color": "03915c",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "west brom": {
+    "displayName": "West Bromwich Albion",
+    "shortName": "West Brom",
+    "abbreviation": "WBA",
+    "espnId": "383",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/383.png",
+    "color": "091453",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "west ham": {
+    "displayName": "West Ham United",
+    "shortName": "West Ham",
+    "abbreviation": "WHU",
+    "espnId": "371",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+    "color": "7c2c3b",
+    "alternateColor": "000000",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "wigan athletic": {
+    "displayName": "Wigan Athletic",
+    "shortName": "Wigan",
+    "abbreviation": "WGA",
+    "espnId": "350",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/350.png",
+    "color": "0000fa",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "wimbledon": {
+    "displayName": "AFC Wimbledon",
+    "shortName": "Wimbledon",
+    "abbreviation": "WIM",
+    "espnId": "3802",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3802.png",
+    "color": "0000d4",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "wolfsburg": {
+    "displayName": "VfL Wolfsburg",
+    "shortName": "Wolfsburg",
+    "abbreviation": "WOB",
+    "espnId": "138",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/138.png",
+    "color": "81f733",
+    "alternateColor": "1a1a1a",
+    "leagues": [
+      "BL1"
+    ]
+  },
+  "wolverhampton": {
+    "displayName": "Wolverhampton Wanderers",
+    "shortName": "Wolves",
+    "abbreviation": "WOL",
+    "espnId": "380",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/380.png",
+    "color": "fdb913",
+    "alternateColor": "cd1937",
+    "leagues": [
+      "PL"
+    ]
+  },
+  "wrexham": {
+    "displayName": "Wrexham",
+    "shortName": "Wrexham",
+    "abbreviation": "WXM",
+    "espnId": "352",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/352.png",
+    "color": "C8142F",
+    "alternateColor": "ffffff",
+    "leagues": [
+      "ELC"
+    ]
+  },
+  "wycombe wanderers": {
+    "displayName": "Wycombe Wanderers",
+    "shortName": "Wycombe",
+    "abbreviation": "WYC",
+    "espnId": "344",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/344.png",
+    "color": "4cb8e5",
+    "alternateColor": "ffff00",
+    "leagues": [
+      "EL1"
+    ]
+  },
+  "yokohama f marinos": {
+    "displayName": "Yokohama F. Marinos",
+    "shortName": "Yokohama FM",
+    "abbreviation": "YOK",
+    "espnId": "7116",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7116.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "JJL"
+    ]
+  },
+  "young boys": {
+    "displayName": "Young Boys",
+    "shortName": "Young Boys",
+    "abbreviation": "YB",
+    "espnId": "2722",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2722.png",
+    "color": "ffdd00",
+    "alternateColor": "FFFFFF",
+    "leagues": [
+      "EL"
+    ]
+  },
+  "zrinjski mostar": {
+    "displayName": "Zrinjski Mostar",
+    "shortName": "Zrinjski",
+    "abbreviation": "ZRIN",
+    "espnId": "5239",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5239.png",
+    "color": "000000",
+    "alternateColor": "000000",
+    "leagues": [
+      "UECL"
+    ]
+  }
+}

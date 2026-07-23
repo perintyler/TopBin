@@ -1,0 +1,227 @@
+// Highlights Collector Workflow — bulk-fetches highlights from all sources
+// Runs at :15 and :45 past each hour (15,45 * * * *)
+
+import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from 'cloudflare:workers';
+import { D1Storage } from '../storage/d1';
+import {
+  RedditExtractor,
+  ScorebatExtractor,
+  TwitterExtractor,
+  dedupInsertHighlights,
+  populateHighlightLeagues,
+} from '@topbin/highlight-collector';
+import { extractEmbedId } from '@topbin/scorebat';
+import type { Match, Highlight } from '@topbin/highlight-collector';
+import { findEspnEvent, fetchMatchHighlights, LEAGUE_SLUGS } from '@topbin/espn';
+import type { MatchReference } from '@topbin/espn';
+import { logger } from '@topbin/observability';
+import { HIGHLIGHT_SOURCES } from '../../config/highlights';
+
+interface Env {
+  DB: D1Database;
+  CACHE: KVNamespace;
+  ETL_RAW_DATA: R2Bucket;
+  HIGHLIGHT_CLEANER?: Fetcher;
+  ANTHROPIC_API_KEY?: string;
+  TWITTER_PUBLIC_BEARER_TOKEN?: string;
+  AXIOM_API_TOKEN?: string;
+  ENVIRONMENT?: string;
+}
+
+interface CollectorParams {
+  daysBack?: number;
+}
+
+export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, CollectorParams> {
+  async run(event: WorkflowEvent<CollectorParams>, step: WorkflowStep) {
+    const daysBack = event.payload?.daysBack ?? 3;
+
+    logger.configure(this.env);
+    logger.resetTags();
+    logger.setTags({ worker: 'etl', workflow: 'highlights-collector' });
+
+    const d1 = new D1Storage(this.env.DB);
+
+    const importId = await step.do('create-import', () => d1.createImport('highlights-collector'));
+
+    // Fetch recent matches to pass to extractors for matching
+    const matches = await step.do('fetch-matches', async () => {
+      const { results } = await this.env.DB.prepare(`
+        SELECT match_key, home_team, away_team, home_score, away_score,
+               competition, competition_code, status, utc_date
+        FROM matches
+        WHERE utc_date >= datetime('now', '-' || ? || ' days')
+        ORDER BY utc_date DESC
+      `).bind(daysBack).all();
+      return results as unknown as Match[];
+    });
+
+    // Run each extractor as a separate step so failures are isolated
+    const redditHighlights = await step.do('extract-reddit', {
+      retries: { limit: 1, delay: '5 seconds' },
+    }, async () => {
+      const result = await new RedditExtractor().extract(matches);
+      return result.data;
+    }).catch(() => [] as Highlight[]);
+
+    const scorebatHighlights = HIGHLIGHT_SOURCES.scorebat.enabled
+      ? await step.do('extract-scorebat', {
+          retries: { limit: 1, delay: '5 seconds' },
+        }, async () => {
+          const result = await new ScorebatExtractor().extract(matches);
+          return result.data;
+        }).catch(() => [] as Highlight[])
+      : [];
+
+    // Pre-warm KV cache with resolved ScoreBat embed URLs so the first user gets a cache hit
+    if (scorebatHighlights.length > 0 && this.env.CACHE) {
+      await step.do('warm-scorebat-cache', async () => {
+        const SCOREBAT_CACHE_TTL = 24 * 60 * 60; // 24 hours
+        await Promise.all(scorebatHighlights.map(async (h) => {
+          // Resolved highlights: fallback holds original ScoreBat embed; video_embed is the resolved embed
+          // Non-YouTube resolved: video_embed is original, video_url is resolved
+          const embedHtml = h.video_embed_fallback || h.video_embed;
+          const embedId = embedHtml ? extractEmbedId(embedHtml) : null;
+          if (!embedId || !h.video_url) return;
+          const cacheKey = `scorebat:${embedId}`;
+          const existing = await this.env.CACHE.get(cacheKey);
+          if (existing) return; // already cached
+          const result = { embedUrl: h.video_embed || h.video_url, watchUrl: h.video_url, service: 'scorebat' };
+          await this.env.CACHE.put(cacheKey, JSON.stringify(result), { expirationTtl: SCOREBAT_CACHE_TTL });
+        }));
+      }).catch(() => {}); // non-fatal
+    }
+
+    const twitterHighlights = await step.do('extract-twitter', {
+      retries: { limit: 1, delay: '10 seconds' },
+    }, async () => {
+      const result = await new TwitterExtractor(undefined, this.env.ANTHROPIC_API_KEY, this.env.TWITTER_PUBLIC_BEARER_TOKEN).extract(matches);
+      return result.data;
+    }).catch(() => [] as Highlight[]);
+
+    // ESPN: call public API for each finished match to find highlight videos
+    // Fetch match keys that already have ESPN highlights so we can prioritize matches without
+    const existingEspnKeys = await step.do('fetch-espn-keys', async () => {
+      const { results } = await this.env.DB.prepare(
+        `SELECT DISTINCT match_key FROM highlights WHERE source = 'espn'`
+      ).all();
+      return new Set((results || []).map((r: any) => r.match_key as string));
+    });
+
+    const espnHighlights = await step.do('extract-espn', {
+      retries: { limit: 1, delay: '5 seconds' },
+    }, async () => {
+      // Leagues where ESPN typically has video content
+      const ESPN_VIDEO_LEAGUES = new Set(['PL', 'PD', 'BL1', 'SA', 'FL1', 'CL', 'EL', 'MLS', 'UECL', 'ELC']);
+      const finishedMatches = matches.filter(m => m.status === 'FINISHED');
+      // Prioritize: matches without highlights in video-capable leagues first,
+      // then other matches without highlights, then matches that already have highlights
+      finishedMatches.sort((a, b) => {
+        const aHas = existingEspnKeys.has(a.match_key) ? 2 : 0;
+        const bHas = existingEspnKeys.has(b.match_key) ? 2 : 0;
+        const aVideo = ESPN_VIDEO_LEAGUES.has(a.competition_code) ? 0 : 1;
+        const bVideo = ESPN_VIDEO_LEAGUES.has(b.competition_code) ? 0 : 1;
+        return (aHas + aVideo) - (bHas + bVideo);
+      });
+      const highlights: Highlight[] = [];
+
+      for (const m of finishedMatches.slice(0, 30)) {
+        const ref: MatchReference = {
+          id: m.match_key,
+          homeTeam: m.home_team,
+          awayTeam: m.away_team,
+          homeScore: m.home_score ?? undefined,
+          awayScore: m.away_score ?? undefined,
+          competitionCode: m.competition_code,
+          utcDate: m.utc_date,
+        };
+        const leagueSlug = LEAGUE_SLUGS[ref.competitionCode];
+        if (!leagueSlug) continue;
+
+        try {
+          const eventId = await findEspnEvent(ref);
+          if (!eventId) continue;
+
+          const videos = await fetchMatchHighlights(eventId, leagueSlug, { highlightsOnly: false });
+          const reels = videos.filter(v =>
+            v.coverageType === 'Highlight' || v.coverageType === 'Highlights'
+            || v.coverageType === 'OnePlay'
+            || /game highlight/i.test(v.headline)
+            || /goal/i.test(v.headline) || /scores/i.test(v.headline));
+          const picks = reels.length > 0 ? reels : videos.slice(0, 1);
+
+          for (const v of picks) {
+            const hasDirectMp4 = !!v.mp4Url;
+            const hasHls = !!v.hlsUrl;
+            // wsc MP4s (licensed clips) expire within days; HLS lasts much longer.
+            // Named dm_... MP4s (ESPN-owned) are stable and served directly.
+            const isWscMp4 = v.mp4Url?.includes('/motion/wsc/');
+            const videoUrl = isWscMp4
+              ? (v.hlsUrl || v.mp4Url)
+              : hasDirectMp4 ? v.mp4Url : hasHls ? v.hlsUrl : undefined;
+            const embedHtml = !videoUrl
+              ? `<iframe src="https://www.espn.com/watch/syndicatedplayer/_/id/${v.id}" allow="autoplay; encrypted-media" style="width:100%;height:100%;border:none;"></iframe>`
+              : undefined;
+            const date = ref.utcDate.split('T')[0];
+
+            const isHighlight = /highlight/i.test(v.headline)
+              || /goal/i.test(v.headline)
+              || /scores\s/i.test(v.headline)
+              || (hasDirectMp4 && /highlight/i.test(v.mp4Url!));
+
+            highlights.push({
+              source: 'espn',
+              title: v.headline,
+              home_team: ref.homeTeam,
+              away_team: ref.awayTeam,
+              home_score: ref.homeScore,
+              away_score: ref.awayScore,
+              video_url: videoUrl,
+              video_embed: embedHtml,
+              thumbnail_url: v.thumbnail,
+              match_key: m.match_key,
+              match_date: date,
+              published_at: ref.utcDate,
+              league: m.competition_code,
+              league_code: m.competition_code,
+              content_type: isHighlight ? 'highlight' : 'commentary',
+            });
+          }
+        } catch {
+          // Skip individual match failures
+        }
+      }
+      return highlights;
+    }).catch(() => [] as Highlight[]);
+
+    const allHighlights = [...redditHighlights, ...scorebatHighlights, ...twitterHighlights, ...espnHighlights];
+    const sources = {
+      reddit: redditHighlights.length,
+      scorebat: scorebatHighlights.length,
+      twitter: twitterHighlights.length,
+      espn: espnHighlights.length,
+    };
+
+    // Dedup-insert + backfill leagues
+    await step.do('load', async () => {
+      await dedupInsertHighlights(this.env.DB, allHighlights, importId);
+      await populateHighlightLeagues(this.env.DB);
+    });
+
+    const summary = `Highlights: ${allHighlights.length} (${Object.entries(sources).map(([k, v]) => `${k}:${v}`).join(', ')})`;
+
+    await step.do('complete', () => d1.completeImport(importId, summary));
+
+    // Trigger highlight cleaner to mark dead videos from newly ingested highlights
+    if (this.env.HIGHLIGHT_CLEANER) {
+      await step.do('trigger-cleaner', async () => {
+        await this.env.HIGHLIGHT_CLEANER!.fetch('https://highlight-cleaner/run', { method: 'POST' });
+      }).catch(() => {}); // non-fatal — cleaner will run on its daily schedule regardless
+    }
+
+    await step.do('track', async () => {
+      await d1.trackWorkflowRun(event.instanceId, 'highlights-collector', 'completed', undefined, sources);
+      await logger.flush();
+    });
+  }
+}

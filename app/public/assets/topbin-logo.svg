@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 512 170" width="512" height="170">
+  <defs>
+    <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="50%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#60d5f5" />
+    </linearGradient>
+
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b" />
+      <feComposite in="SourceGraphic" in2="b" operator="over" />
+    </filter>
+
+    <filter id="text-glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="3" result="b" />
+      <feComposite in="SourceGraphic" in2="b" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Goal post — crossbar + short right post -->
+  <path d="M 58 50 L 388 50 Q 450 50 450 112 L 450 146" fill="none" stroke="url(#sg)" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- topbin text — closer to ball -->
+  <text x="84" y="151" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="94" letter-spacing="-4" fill="url(#sg)" filter="url(#text-glow)">topbin</text>
+
+  <!-- Ball — slight right padding from post -->
+  <circle cx="398" cy="100" r="18" fill="url(#bg)" filter="url(#gl)"/>
+</svg>

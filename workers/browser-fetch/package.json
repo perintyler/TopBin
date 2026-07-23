@@ -1,0 +1,17 @@
+{
+  "name": "topbin-browser-fetch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/puppeteer": "^1.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.71.0",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.3"
+  }
+}

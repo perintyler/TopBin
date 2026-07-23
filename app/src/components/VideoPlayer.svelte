@@ -1,0 +1,901 @@
+<script>
+  import { createEventDispatcher, onDestroy, afterUpdate } from 'svelte';
+  import { loadHlsLib } from '$lib/video-adapters';
+
+  export let url = '';
+  export let embed = '';
+  export let embedFallback = '';
+  export let highlightId = '';
+  export let isActive = false;
+  export let shouldPreload = false;
+  export let isMuted = true;
+  export let index = 0;
+
+  const dispatch = createEventDispatcher();
+
+  let videoEl;
+  let progressFill;
+  let rafId = null;
+  let progressPct = 0;
+  let isPaused = true;
+  let tapFlash = false;
+  let tapFlashTimer = null;
+  let resolvedStreamainUrl = null;
+  let streamainResolving = false;
+  let embedFailed = false;
+  let fallbackActive = false;
+  let embedTimer = null;
+  let hlsInstance = null;
+  let isBuffering = false;
+  let resolvedScorebatUrl = null;
+  let resolvedScorebatEmbed = null;
+  let scorebatResolving = false;
+  let lastStreamainUrl = null;
+  let lastScorebatEmbedId = null;
+  let resolutionFailed = false;
+
+  // Convert streamff URLs to direct CDN MP4
+  function resolveStreamff(u) {
+    if (!u) return null;
+    const m = u.match(/(?:streamff\.(?:link|com)|streamin\.link)\/v\/([a-zA-Z0-9]+)/);
+    if (m) return `https://cdn.streamff.one/${m[1]}.mp4`;
+    return null;
+  }
+
+  // Extract Streamain ID from URL
+  function getStreamainId(u) {
+    if (!u) return null;
+    const m = u.match(/streamain\.com\/(?:en\/)?([a-zA-Z0-9]+)\/watch/);
+    return m ? m[1] : null;
+  }
+
+  // Resolve Streamain URL to direct CDN MP4 via server
+  async function resolveStreamain(u) {
+    const id = getStreamainId(u);
+    if (!id) return;
+    if (streamainResolving) return;
+    streamainResolving = true;
+    resolutionFailed = false;
+    try {
+      const resp = await fetch(`/api/video-proxy/resolve-streamain?id=${id}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.url) {
+          resolvedStreamainUrl = '/api/video-proxy?url=' + encodeURIComponent(data.url);
+        } else {
+          resolutionFailed = true;
+        }
+      } else {
+        resolutionFailed = true;
+      }
+    } catch { resolutionFailed = true; } finally {
+      streamainResolving = false;
+    }
+  }
+
+  // Normalize URL: resolve hosting services to playable formats
+  function resolveUrl(u) {
+    return resolveStreamff(u) || u;
+  }
+
+  function isStreamainUrl(u) {
+    return u && /streamain\.com\/.*\/watch/i.test(u);
+  }
+
+  function isDirectVideo(u) {
+    if (!u) return false;
+    return /\.(mp4|webm|ogg|mov|m3u8)(\?|$)/i.test(u);
+  }
+
+  function isHlsUrl(u) {
+    return u && /\.m3u8(\?|$)/i.test(u);
+  }
+
+async function attachHls(video, src) {
+    detachHls();
+    if (!isHlsUrl(src)) return;
+    const HlsLib = await loadHlsLib();
+    if (HlsLib && HlsLib.isSupported()) {
+      // Desktop path (Chrome, Firefox): HLS.js via Media Source Extensions.
+      // video.src stays empty until MSE is ready — autoplay fires on MANIFEST_PARSED.
+      hlsInstance = new HlsLib({
+        startLevel: -1,
+        maxBufferLength: 15,
+        maxMaxBufferLength: 30,
+        maxBufferSize: 20 * 1000 * 1000,
+        abrBandWidthFactor: 0.95,
+        abrBandWidthUpFactor: 0.7,
+      });
+      hlsInstance.loadSource(src);
+      hlsInstance.attachMedia(video);
+      hlsInstance.on(HlsLib.Events.MANIFEST_PARSED, () => tryAutoplay(video));
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // iOS Safari native HLS: set src and call play() immediately.
+      // iOS queues the play request and fulfills it once data arrives.
+      // Waiting for canplay loses the scroll gesture context and blocks autoplay.
+      video.src = src;
+      video.muted = true;
+      video.load();
+      const p = video.play();
+      if (p) p.then(() => { video.muted = isMuted; }).catch(() => {});
+    }
+  }
+
+  function detachHls() {
+    if (hlsInstance) {
+      hlsInstance.destroy();
+      hlsInstance = null;
+    }
+  }
+
+// Utility: set a URL param on the src attribute of an iframe in HTML
+  function setEmbedSrcParam(html, param, value) {
+    if (!html) return html;
+    return html.replace(/(src=")([^"]+)(")/i, (match, pre, src, post) => {
+      try {
+        const u = new URL(src);
+        u.searchParams.set(param, value);
+        return pre + u.toString() + post;
+      } catch {
+        return match;
+      }
+    });
+  }
+
+  // Convert YouTube watch/live URLs to embed iframes
+  function youtubeEmbedFromUrl(u) {
+    if (!u) return null;
+    const watchMatch = u.match(/youtube\.com\/watch\?v=([^&]+)/);
+    const liveMatch = u.match(/youtube\.com\/live\/([^?&]+)/);
+    const videoId = watchMatch?.[1] || liveMatch?.[1];
+    if (!videoId) return null;
+    return `<iframe width="560" height="315" src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1&showinfo=0&iv_load_policy=3&disablekb=1&autoplay=1&mute=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+  }
+
+  function proxyUrl(u) {
+    if (u && /video\.twimg\.com\//i.test(u)) {
+      return '/api/video-proxy?url=' + encodeURIComponent(u);
+    }
+    return u;
+  }
+
+  // Extract ScoreBat embed ID from embed HTML
+  function getScorebatEmbedId(html) {
+    if (!html) return null;
+    const m = html.match(/scorebat\.com\/embed\/v\/([a-f0-9]+)/);
+    return m ? m[1] : null;
+  }
+
+  // Check if URL is a ScoreBat match page (no embed, just a page URL)
+  function isScorebatMatchUrl(u) {
+    return u && /scorebat\.com\/[a-z0-9-]+-vs-[a-z0-9-]+-live-stream/i.test(u);
+  }
+
+  // Check if the primary embed is a ScoreBat embed (not YouTube/Dailymotion)
+  $: scorebatEmbedId = getScorebatEmbedId(embed);
+  $: isScorebatPrimaryEmbed = !!scorebatEmbedId && !embed.includes('youtube.com') && !embed.includes('dailymotion.com');
+  $: isScorebatMatchPage = !embed && isScorebatMatchUrl(url);
+
+  // Reset per-item resolver state when props change on a reused component instance
+  $: if (url !== lastStreamainUrl) {
+    resolvedStreamainUrl = null;
+    streamainResolving = false;
+    resolutionFailed = false;
+    lastStreamainUrl = url;
+  }
+
+  $: if (scorebatEmbedId !== lastScorebatEmbedId || (isScorebatMatchPage && url !== lastStreamainUrl)) {
+    resolvedScorebatUrl = null;
+    resolvedScorebatEmbed = null;
+    scorebatResolving = false;
+    resolutionFailed = false;
+    lastScorebatEmbedId = scorebatEmbedId;
+  }
+
+  function retryResolution() {
+    resolutionFailed = false;
+    resolvedScorebatUrl = null;
+    resolvedScorebatEmbed = null;
+    resolvedStreamainUrl = null;
+    scorebatResolving = false;
+    streamainResolving = false;
+    // Reactive statements will re-trigger resolution on next tick
+  }
+
+  // Resolve ScoreBat embed to underlying video URL
+  async function resolveScorebat(embedId) {
+    if (scorebatResolving) return;
+    scorebatResolving = true;
+    resolutionFailed = false;
+    try {
+      const resp = await fetch(`/api/video-proxy/resolve-scorebat?id=${embedId}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.embedUrl) {
+          // If it's a YouTube/Dailymotion embed, build iframe and sanitize
+          if (data.embedUrl.includes('youtube.com/embed/') || data.embedUrl.includes('dailymotion.com/embed/')) {
+            const raw = `<iframe src="${data.embedUrl}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            const sanitized = sanitizeEmbed(raw);
+            if (sanitized) resolvedScorebatEmbed = sanitized;
+            else resolutionFailed = true;
+          } else if (data.watchUrl) {
+            // External video — use the watch URL directly
+            resolvedScorebatUrl = data.watchUrl;
+          } else {
+            resolutionFailed = true;
+          }
+        } else {
+          resolutionFailed = true;
+        }
+      } else {
+        resolutionFailed = true;
+      }
+    } catch { resolutionFailed = true; } finally {
+      scorebatResolving = false;
+    }
+  }
+
+  // Resolve ScoreBat match page URL to YouTube embed
+  async function resolveScorebatMatch(matchUrl) {
+    if (scorebatResolving) return;
+    scorebatResolving = true;
+    resolutionFailed = false;
+    try {
+      const resp = await fetch(`/api/video-proxy/resolve-scorebat-match?url=${encodeURIComponent(matchUrl)}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.embedUrl) {
+          const raw = `<iframe src="${data.embedUrl}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          const sanitized = sanitizeEmbed(raw);
+          if (sanitized) resolvedScorebatEmbed = sanitized;
+          else resolutionFailed = true;
+        } else {
+          resolutionFailed = true;
+        }
+      } else {
+        resolutionFailed = true;
+      }
+    } catch { resolutionFailed = true; } finally {
+      scorebatResolving = false;
+    }
+  }
+
+  // Trigger ScoreBat resolution when a ScoreBat embed is the primary embed
+  $: if ((isScorebatPrimaryEmbed && (isActive || shouldPreload)) && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving) {
+    resolveScorebat(scorebatEmbedId);
+  }
+
+  // Trigger ScoreBat match page resolution when URL is a match page with no embed
+  $: if (isScorebatMatchPage && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving) {
+    resolveScorebatMatch(url);
+  }
+
+  // Trigger Streamain resolution when URL changes
+  $: if ((isActive || shouldPreload) && isStreamainUrl(activeUrl) && !resolvedStreamainUrl && !streamainResolving) {
+    resolveStreamain(activeUrl);
+  }
+
+  // When ScoreBat resolution yields a YouTube/DM embed, swap it in as the embed
+  // When it yields a direct URL, use that as the effective URL instead
+  $: scorebatResolvedDirect = isScorebatPrimaryEmbed && !!resolvedScorebatUrl;
+  $: activeUrl = scorebatResolvedDirect ? resolvedScorebatUrl : url;
+  $: resolvedEmbedSrc = resolvedScorebatEmbed || embed;
+
+  $: resolvedUrl = resolveUrl(activeUrl);
+  // Streamain URLs get resolved to direct MP4 via server; treat as direct video
+  $: isStreamainResolved = isStreamainUrl(activeUrl) && !!resolvedStreamainUrl;
+  $: isDirect = isDirectVideo(resolvedUrl) || isStreamainResolved;
+  $: videoSrc = isStreamainResolved ? resolvedStreamainUrl : (isDirect ? proxyUrl(resolvedUrl) : resolvedUrl);
+  // HLS URLs are managed by hls.js (or native on iOS) — no native src attribute needed
+  $: nativeVideoSrc = isHlsUrl(videoSrc) ? undefined : videoSrc;
+  $: generatedEmbed = !isDirect && !resolvedEmbedSrc && !isStreamainUrl(activeUrl) ? youtubeEmbedFromUrl(resolvedUrl) : null;
+  // Prefer direct video over embed when both exist (e.g. Twitter highlights
+  // provide both a twimg MP4 and an embed iframe — the direct URL is more reliable)
+  // When ScoreBat resolved to a direct URL, drop the ScoreBat embed in favor of the resolved URL
+  $: effectiveEmbed = isDirect ? '' : (scorebatResolvedDirect ? '' : (resolvedEmbedSrc || generatedEmbed || ''));
+  $: isIframe = !!effectiveEmbed;
+  $: isExternalLink = !isDirect && !effectiveEmbed && !isStreamainUrl(activeUrl) && activeUrl;
+  $: processedEmbed = processEmbed(effectiveEmbed);
+  // True while waiting for ScoreBat/Streamain resolution before anything can render
+  $: isResolving = isActive && !processedEmbed && !isDirect && !isExternalLink && !showExternalYoutubeFallback && (scorebatResolving || streamainResolving || isScorebatPrimaryEmbed || isScorebatMatchPage || isStreamainUrl(activeUrl));
+  // True when resolution finished but yielded nothing — show retry UI
+  $: isStuck = isActive && resolutionFailed && !processedEmbed && !isDirect && !isExternalLink && !isResolving;
+
+  function decodeHtmlEntities(str) {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = str;
+    return textarea.value;
+  }
+
+  const TRUSTED_EMBED_HOSTS = [
+    'youtube.com', 'youtube-nocookie.com', 'www.youtube.com',
+    'scorebat.com', 'www.scorebat.com',
+    'streamable.com', 'www.streamable.com',
+    'streamja.com', 'www.streamja.com',
+    'reddit.com', 'www.reddit.com', 'old.reddit.com',
+    'redditmedia.com', 'www.redditmedia.com',
+    'dailymotion.com', 'www.dailymotion.com',
+    'platform.twitter.com', 'platform.x.com',
+    'espn.com', 'www.espn.com',
+  ];
+
+  function isTrustedSrc(src) {
+    try {
+      const hostname = new URL(src).hostname;
+      return TRUSTED_EMBED_HOSTS.some(h => hostname === h || hostname.endsWith('.' + h));
+    } catch {
+      return false;
+    }
+  }
+
+  function sanitizeEmbed(html) {
+    if (!html) return '';
+    // Parse iframes only — extract src and rebuild safely
+    const iframeMatch = html.match(/<iframe[^>]+src=["']([^"']+)["'][^>]*>/i);
+    if (!iframeMatch) return '';
+    const src = iframeMatch[1];
+    if (!isTrustedSrc(src)) return '';
+    return `<iframe src="${src.replace(/"/g, '&quot;')}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen style="position:absolute;inset:0;"></iframe>`;
+  }
+
+  function processEmbed(raw) {
+    if (!raw) return '';
+    let e = raw;
+    // decode HTML entities (Reddit oembed stores encoded HTML)
+    if (e.includes('&lt;') || e.includes('&amp;')) {
+      e = decodeHtmlEntities(e);
+    }
+    // add params to youtube embeds
+    if (e.includes('youtube.com/embed/') && !e.includes('rel=0')) {
+      e = e.replace(
+        /(youtube\.com\/embed\/[^"?]*)(\??)([^"]*)(")/,
+        (m, base, q, params, quote) => {
+          const sep = params ? '&' : '';
+          return base + '?' + params + sep + 'rel=0&modestbranding=1&playsinline=1&showinfo=0&iv_load_policy=3&disablekb=1&autoplay=1&mute=1&enablejsapi=1' + quote;
+        }
+      );
+    }
+    // add autoplay to scorebat embeds
+    if (e.includes('scorebat.com/embed/') && !e.includes('autoplay=')) {
+      e = e.replace(
+        /(scorebat\.com\/embed\/[^"?]*)(\??)([^"]*)(")/,
+        (m, base, q, params, quote) => {
+          const sep = params ? '&' : '';
+          return base + '?' + params + sep + 'autoplay=1' + quote;
+        }
+      );
+    }
+    // Sanitize: only allow iframes from trusted sources
+    return sanitizeEmbed(e);
+  }
+
+  // Sync muted state to native video
+  $: if (videoEl) {
+    videoEl.muted = isMuted;
+  }
+
+  // Sync muted state to iframe by toggling mute param
+  $: if (isActive && isIframe && !isDirect) {
+    // We can't directly control iframe mute after load without reloading.
+    // This is handled by the stop/restart cycle when mute toggles.
+  }
+
+  let lastProgressTime = 0;
+  function startProgress(timestamp = 0) {
+    if (!videoEl || !videoEl.duration) return;
+    // Throttle to ~15fps — plenty for a progress bar
+    if (timestamp - lastProgressTime >= 66) {
+      lastProgressTime = timestamp;
+      progressPct = (videoEl.currentTime / videoEl.duration) * 100;
+    }
+    rafId = requestAnimationFrame(startProgress);
+  }
+
+  function stopProgress() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function onVideoPlay() {
+    isPaused = false;
+    isBuffering = false;
+    dispatch('playing');
+    startProgress();
+  }
+
+  function onVideoPause() {
+    isPaused = true;
+    stopProgress();
+  }
+
+  function onVideoEnded() {
+    isPaused = true;
+    isBuffering = false;
+    stopProgress();
+  }
+
+  function onVideoError() {
+    isBuffering = false;
+    // video unavailable — handled by showing error in the video div
+  }
+
+  function onVideoLoadStart() {
+    // Don't show spinner on load start — only show it when the active video
+    // is actually stalled mid-playback (onVideoWaiting handles that).
+  }
+
+  function onVideoWaiting() {
+    isBuffering = true;
+  }
+
+  function onVideoPlaying() {
+    isBuffering = false;
+  }
+
+  function onVideoCanPlay() {
+    isBuffering = false;
+  }
+
+  // If the browser's native autoplay attribute didn't fire (common when Svelte
+  // dynamically inserts the element), force muted play. Called from on:canplay
+  // (native src / iOS HLS) and MANIFEST_PARSED (HLS.js desktop).
+  function tryAutoplay(video) {
+    if (!video || !isActive || !video.paused) return;
+    video.muted = true;
+    const p = video.play();
+    if (p && p.then) {
+      p.then(() => {
+        video.muted = isMuted;
+      }).catch(() => {
+        dispatch('forcemute');
+      });
+    }
+  }
+
+  function triggerTapFlash() {
+    tapFlash = false;
+    if (tapFlashTimer) clearTimeout(tapFlashTimer);
+    // force re-render then re-enable to restart animation
+    requestAnimationFrame(() => {
+      tapFlash = true;
+      tapFlashTimer = setTimeout(() => { tapFlash = false; }, 600);
+    });
+  }
+
+  function onVideoClick(e) {
+    e.stopPropagation();
+    if (!videoEl) return;
+    triggerTapFlash();
+    if (videoEl.paused) {
+      videoEl.play();
+    } else {
+      videoEl.pause();
+    }
+  }
+
+  function onProgressClick(e) {
+    if (!videoEl || !videoEl.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    videoEl.currentTime = pct * videoEl.duration;
+  }
+
+  // When isActive goes false, stop progress animation
+  $: if (!isActive) {
+    stopProgress();
+    progressPct = 0;
+    isPaused = true;
+    isBuffering = false;
+    if (videoEl) {
+      videoEl.pause();
+    }
+    detachHls();
+  }
+
+  // Attach HLS.js after DOM updates when video element is bound.
+  afterUpdate(() => {
+    if (isActive && videoEl && videoSrc && isHlsUrl(videoSrc) && !hlsInstance) {
+      attachHls(videoEl, videoSrc);
+    }
+    // For non-HLS direct videos, canplay won't re-fire after a pause caused by
+    // swiping away and back. Kick autoplay whenever isActive is true and the
+    // video is paused (covers the swipe-back case on mobile).
+    if (isActive && videoEl && isDirect && !isHlsUrl(videoSrc) && videoEl.paused) {
+      tryAutoplay(videoEl);
+    }
+  });
+
+  onDestroy(() => {
+    stopProgress();
+    detachHls();
+    if (embedTimer) clearTimeout(embedTimer);
+    if (typeof window !== 'undefined') window.removeEventListener('message', onYouTubeMessage);
+  });
+
+  // Get a modified embed with mute/autoplay params reflecting current state.
+  // isMuted is passed explicitly so Svelte tracks it as a reactive dependency.
+  function getEmbedWithMute(raw, muted) {
+    if (!raw) return '';
+    let e = processEmbed(raw);
+    // For YouTube: ensure autoplay=1 and correct mute state
+    if (e.includes('youtube.com/embed/')) {
+      e = setEmbedSrcParam(e, 'autoplay', '1');
+      e = setEmbedSrcParam(e, 'mute', muted ? '1' : '0');
+    }
+    // For other embeds that support autoplay param
+    if (e.includes('scorebat.com/embed/')) {
+      e = setEmbedSrcParam(e, 'autoplay', '1');
+    }
+    return e;
+  }
+
+  $: activeEmbed = isActive ? getEmbedWithMute(effectiveEmbed, isMuted) : '';
+
+  // Extract YouTube watch URL for fallback link
+  function getYouTubeWatchUrl(embedHtml, originalUrl) {
+    const embedMatch = embedHtml?.match(/youtube\.com\/embed\/([^?"&]+)/);
+    if (embedMatch) return `https://www.youtube.com/watch?v=${embedMatch[1]}`;
+    if (originalUrl?.includes('youtube.com/watch')) return originalUrl;
+    return null;
+  }
+
+  $: youtubeWatchUrl = getYouTubeWatchUrl(activeEmbed, url);
+  $: isYouTubeEmbed = !!activeEmbed && activeEmbed.includes('youtube.com/embed/');
+  $: processedFallback = processEmbed(embedFallback || '');
+  $: hasFallbackEmbed = !!processedFallback;
+  // Only show "Open on YouTube" overlay when we have no fallback embed AND no
+  // way to detect if the YouTube embed actually failed. Previously this fired
+  // unconditionally after 3s, covering working embeds with an overlay.
+  // Now: only activate the fallback swap (to ScoreBat embed) after 3s — never
+  // show the full-screen "Open on YouTube" overlay, just the subtle corner link.
+  $: showExternalYoutubeFallback = false;
+
+  // Report an embed-blocked video to the server so the highlight-cleaner can mark it dead.
+  let reportedVideoIds = new Set();
+  function reportEmbedBlocked(videoId) {
+    if (!videoId || reportedVideoIds.has(videoId)) return;
+    reportedVideoIds.add(videoId);
+    fetch('/api/video-proxy/report-embed-blocked', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoId, highlightId }),
+    }).catch(() => {});
+  }
+
+  // Listen for YouTube IFrame Player API error messages via postMessage.
+  // Error 150 = content owner has blocked playback on this domain.
+  // Error 101 = video owner disallows embedded playback.
+  function onYouTubeMessage(event) {
+    if (!event.origin.includes('youtube.com')) return;
+    try {
+      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      if (data?.event === 'onError' && (data.info === 150 || data.info === 101)) {
+        embedFailed = true;
+        const videoId = activeEmbed?.match(/youtube\.com\/embed\/([^?"&]+)/)?.[1];
+        reportEmbedBlocked(videoId);
+      }
+    } catch {}
+  }
+
+  // When a YouTube embed becomes active, listen for error messages (101/150 = blocked by content owner).
+  $: if (isActive && isYouTubeEmbed) {
+    embedFailed = false;
+    fallbackActive = false;
+    if (embedTimer) clearTimeout(embedTimer);
+    if (typeof window !== 'undefined') window.addEventListener('message', onYouTubeMessage);
+  } else {
+    if (embedTimer) { clearTimeout(embedTimer); embedTimer = null; }
+    if (typeof window !== 'undefined') window.removeEventListener('message', onYouTubeMessage);
+    embedFailed = false;
+    fallbackActive = false;
+  }
+
+  // When YouTube blocks the embed and a fallback is available, activate it
+  $: if (embedFailed && hasFallbackEmbed && !fallbackActive) {
+    fallbackActive = true;
+  }
+
+  $: activeFallbackEmbed = (isActive && fallbackActive) ? getEmbedWithMute(embedFallback, isMuted) : '';
+</script>
+
+<!-- Video container -->
+<div class="card-video" class:active={isActive}>
+  {#if isActive && isResolving}
+    <div class="video-resolving" aria-hidden="true">
+      <div class="video-resolving-pulse"></div>
+    </div>
+  {/if}
+  {#if isStuck}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div class="video-retry" on:click={retryResolution}>
+      <div class="video-retry-inner">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Tap to retry</span>
+      </div>
+    </div>
+  {/if}
+  {#if isActive}
+    {#if showExternalYoutubeFallback}
+      <a class="external-video-link" href={youtubeWatchUrl} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Open on YouTube</span>
+      </a>
+    {:else if processedEmbed}
+      {#if fallbackActive && hasFallbackEmbed}
+        <!-- ScoreBat fallback (YouTube geo-restricted/unavailable) -->
+        <div>{@html activeFallbackEmbed}</div>
+      {:else}
+        <!-- Iframe embed (YouTube, Scorebat, Reddit, etc.) -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div>{@html activeEmbed}</div>
+        <!-- Preload ScoreBat fallback offscreen so swap is instant -->
+        {#if hasFallbackEmbed && isYouTubeEmbed && !fallbackActive}
+          <div class="fallback-preload" aria-hidden="true">{@html getEmbedWithMute(embedFallback, true)}</div>
+        {/if}
+      {/if}
+      {#if embedFailed && !fallbackActive && youtubeWatchUrl && !hasFallbackEmbed}
+        <div class="embed-fallback-actions">
+          <a class="embed-fallback" href={youtubeWatchUrl} target="_blank" rel="noopener noreferrer">
+            <span>Watch on YouTube</span>
+          </a>
+        </div>
+      {/if}
+    {:else if isDirect && activeUrl}
+      <!-- svelte-ignore a11y-media-has-caption -->
+      <video
+        bind:this={videoEl}
+        src={nativeVideoSrc}
+        autoplay={!!nativeVideoSrc}
+        loop={!!nativeVideoSrc}
+        preload="auto"
+        muted={isMuted}
+        playsinline
+        webkit-playsinline="true"
+        referrerpolicy="no-referrer"
+        on:play={onVideoPlay}
+        on:pause={onVideoPause}
+        on:ended={onVideoEnded}
+        on:error={onVideoError}
+        on:click={onVideoClick}
+        on:canplay={() => { onVideoCanPlay(); tryAutoplay(videoEl); }}
+        on:loadstart={onVideoLoadStart}
+        on:waiting={onVideoWaiting}
+        on:playing={onVideoPlaying}
+        on:stalled={onVideoWaiting}
+      ></video>
+      <!-- Buffering spinner -->
+      {#if isBuffering}
+        <div class="video-buffering" aria-hidden="true">
+          <div class="video-buffering-spinner"></div>
+        </div>
+      {/if}
+      <!-- Paused indicator: always visible when paused, tap flash on interaction -->
+      <!-- svelte-ignore a11y-no-static-element-interactions -->
+      <div
+        class="video-tap-overlay"
+        class:paused={isPaused}
+        class:flash={tapFlash}
+        on:click={onVideoClick}
+      >
+        <div class="video-tap-icon">
+          {#if isPaused}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          {:else}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          {/if}
+        </div>
+      </div>
+    {:else if isExternalLink}
+      <!-- External link — open in new tab -->
+      <a class="external-video-link" href={activeUrl} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Watch on {new URL(activeUrl).hostname.replace('www.', '')}</span>
+      </a>
+    {/if}
+  {:else if shouldPreload && isDirect && activeUrl}
+    <!-- Preload: buffer video ahead of time but don't play -->
+    <!-- svelte-ignore a11y-media-has-caption -->
+    <video
+      src={nativeVideoSrc}
+      preload="auto"
+      muted
+      playsinline
+      webkit-playsinline="true"
+      referrerpolicy="no-referrer"
+      style="opacity:0;pointer-events:none;"
+    ></video>
+  {/if}
+</div>
+
+<!-- Progress bar (only for direct video) -->
+{#if isDirect && activeUrl}
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div
+    class="video-progress"
+    data-idx={index}
+    on:click={onProgressClick}
+  >
+    <div
+      class="video-progress-fill"
+      bind:this={progressFill}
+      style="width: {progressPct}%"
+    ></div>
+  </div>
+{/if}
+
+<style>
+  .external-video-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 5;
+  }
+  .external-video-link span {
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+  .embed-fallback-actions {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 0.75rem;
+    z-index: 10;
+    pointer-events: auto;
+  }
+  .embed-fallback {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    background: rgba(0, 0, 0, 0.7);
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fallback-preload {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .video-resolving {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #0a0a0b;
+    overflow: hidden;
+  }
+
+  .video-resolving-pulse {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 30%, rgba(59, 130, 246, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 70%, rgba(139, 92, 246, 0.09) 0%, transparent 60%);
+    animation: resolving-breathe 2s ease-in-out infinite;
+  }
+
+  @keyframes resolving-breathe {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .video-retry {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #0a0a0b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .video-retry-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .video-retry-inner svg {
+    opacity: 0.55;
+  }
+
+  .video-retry:active .video-retry-inner {
+    opacity: 0.7;
+  }
+
+  .video-buffering {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .video-buffering-spinner {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    border-top-color: rgba(255, 255, 255, 0.85);
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .video-tap-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .video-tap-overlay.paused {
+    pointer-events: auto;
+  }
+
+  .video-tap-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.92);
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .video-tap-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+  }
+
+  /* Always show play icon when paused */
+  .video-tap-overlay.paused .video-tap-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Brief flash on tap (play or pause) */
+  .video-tap-overlay.flash .video-tap-icon {
+    opacity: 1;
+    transform: scale(1);
+    animation: tap-flash 0.55s ease forwards;
+  }
+
+  @keyframes tap-flash {
+    0%   { opacity: 1; transform: scale(1.1); }
+    40%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.9); }
+  }
+</style>

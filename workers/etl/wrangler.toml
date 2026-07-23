@@ -1,0 +1,101 @@
+name = "footlama-etl"
+main = "dist/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+# account_id: set CLOUDFLARE_ACCOUNT_ID env var or pass --account-id to wrangler
+no_bundle = true
+
+[vars]
+ENVIRONMENT = "production"
+SENTRY_DSN = "https://6aeb0e0899e6051717a37b6056346cdd@o4511060716290048.ingest.us.sentry.io/4511060726185984"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "422fb4c3d99e44bb91f0246e61f409fa"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "footlama"
+database_id = "c7ebada6-90ee-436a-9cd9-7d07b32fc0de"
+migrations_dir = "../../db/migrations"
+
+[[r2_buckets]]
+bucket_name = "footlama-videos"
+binding = "VIDEOS"
+
+[[r2_buckets]]
+bucket_name = "footlama-etl-raw-data"
+binding = "ETL_RAW_DATA"
+
+[[services]]
+binding = "BROWSER_FETCH"
+service = "footlama-browser-fetch"
+
+[[services]]
+binding = "HIGHLIGHT_CLEANER"
+service = "footlama-highlight-cleaner"
+
+[[workflows]]
+binding = "FBREF_STATS_WORKFLOW"
+name = "fbref-stats-workflow"
+class_name = "FBrefStatsWorkflow"
+
+[[workflows]]
+binding = "SOFASCORE_STATS_WORKFLOW"
+name = "sofascore-stats-workflow"
+class_name = "SofascoreStatsWorkflow"
+
+[[workflows]]
+binding = "ESPN_STATS_WORKFLOW"
+name = "espn-stats-workflow"
+class_name = "EspnStatsWorkflow"
+
+[[workflows]]
+binding = "FOTMOB_STATS_WORKFLOW"
+name = "fotmob-stats-workflow"
+class_name = "FotmobStatsWorkflow"
+
+[[workflows]]
+binding = "DISCOVERY_WORKFLOW"
+name = "discovery-workflow"
+class_name = "DiscoveryWorkflow"
+
+[[workflows]]
+binding = "HIGHLIGHTS_COLLECTOR_WORKFLOW"
+name = "highlights-collector-workflow"
+class_name = "HighlightsCollectorWorkflow"
+
+[[workflows]]
+binding = "GAME_WORKFLOW"
+name = "game-workflow"
+class_name = "GameWorkflow"
+
+[[analytics_engine_datasets]]
+binding = "METRICS"
+dataset = "footlama_metrics"
+
+# Queue producer for Phase 4
+[[queues.producers]]
+binding = "MATCH_READY_QUEUE"
+queue = "footlama-match-ready"
+
+# Queue consumer for Phase 4
+[[queues.consumers]]
+queue = "footlama-match-ready"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "footlama-dlq"
+
+# DLQ consumer — logs failed messages
+[[queues.consumers]]
+queue = "footlama-dlq"
+max_batch_size = 10
+max_batch_timeout = 10
+max_retries = 0
+
+[triggers]
+crons = [
+  "0 * * * *",     # Discovery + Highlights + YouTube RSS (every hour)
+  "0 14 * * *"     # Daily user stats email (9am CT / 14:00 UTC)
+]

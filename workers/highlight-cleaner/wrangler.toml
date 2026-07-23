@@ -1,0 +1,20 @@
+name = "footlama-highlight-cleaner"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+# account_id: set CLOUDFLARE_ACCOUNT_ID env var or pass --account-id to wrangler
+
+[[d1_databases]]
+binding = "DB"
+database_name = "footlama"
+database_id = "c7ebada6-90ee-436a-9cd9-7d07b32fc0de"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "422fb4c3d99e44bb91f0246e61f409fa"
+
+[triggers]
+crons = [
+  "0 * * * *",    # Hourly: resolve unresolved ScoreBat embeds
+  "0 6 * * *",    # Daily: full liveness check
+]

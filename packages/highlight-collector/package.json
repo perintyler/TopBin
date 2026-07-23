@@ -1,0 +1,15 @@
+{
+  "name": "@topbin/highlight-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@topbin/matching": "workspace:*",
+    "@topbin/scorebat": "workspace:*",
+    "@topbin/twitter": "workspace:*",
+    "@topbin/youtube": "workspace:*",
+    "@topbin/observability": "workspace:*"
+  }
+}

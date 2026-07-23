@@ -1,0 +1,45 @@
+name = "footlama"
+main = "dist/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+# account_id: set CLOUDFLARE_ACCOUNT_ID env var or pass --account-id to wrangler
+no_bundle = true
+
+
+[assets]
+directory = "./app/dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "none"
+
+[vars]
+ENVIRONMENT = "production"
+GOOGLE_CLIENT_ID = "1008095505163-653l70imiumpb0vds4iboh8tl5kf6ne9.apps.googleusercontent.com"
+SENTRY_DSN = "https://6aeb0e0899e6051717a37b6056346cdd@o4511060716290048.ingest.us.sentry.io/4511060726185984"
+TWITTER_PUBLIC_BEARER_TOKEN = "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "footlama"
+database_id = "c7ebada6-90ee-436a-9cd9-7d07b32fc0de"
+migrations_dir = "db/migrations"
+
+[[r2_buckets]]
+bucket_name = "footlama-videos"
+binding = "VIDEOS"
+
+[[services]]
+binding = "BROWSER_FETCH"
+service = "footlama-browser-fetch"
+
+[[services]]
+binding = "ETL_WORKER"
+service = "footlama-etl"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "422fb4c3d99e44bb91f0246e61f409fa"
+
+[[analytics_engine_datasets]]
+binding = "METRICS"
+dataset = "footlama_metrics"

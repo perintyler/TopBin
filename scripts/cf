@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run wrangler commands using the project's Cloudflare credentials.
+# Usage: ./scripts/cf d1 execute footlama --remote --command "SELECT 1"
+#        ./scripts/cf deploy
+#        ./scripts/cf tail
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Load .env and export CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID
+set -a
+source "$REPO_ROOT/.env"
+set +a
+
+exec npx wrangler "$@"
