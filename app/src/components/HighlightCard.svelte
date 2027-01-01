@@ -416,7 +416,7 @@
   .card-top-right {
     position: absolute;
     top: calc(4px + var(--safe-top));
-    right: 4px;
+    right: calc(6px + env(safe-area-inset-right));
     z-index: 12;
     display: flex;
     flex-direction: row;
@@ -425,8 +425,8 @@
 
   .card-gear-btn {
     position: static;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -454,9 +454,9 @@
 
   .card-bottom-actions {
     position: absolute;
-    bottom: calc(20px + var(--safe-bottom));
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: calc(32px + var(--safe-bottom));
+    left: calc(16px + env(safe-area-inset-left));
+    right: 70px;
     z-index: 12;
     display: flex;
     flex-direction: row;
@@ -473,7 +473,9 @@
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 999px;
-    padding: 7px 16px;
+    min-height: 40px;
+    min-width: 0;
+    padding: 6px clamp(6px, 3vw, 16px);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;

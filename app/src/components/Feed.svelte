@@ -1,11 +1,9 @@
 <script>
-  import { onMount, onDestroy, createEventDispatcher, tick } from 'svelte';
+  import { onMount, createEventDispatcher } from 'svelte';
   import HighlightCard from './HighlightCard.svelte';
 
   export let highlights = [];
   export let isMuted = true;
-  export let isTouchDevice = false;
-  export let deepLinkSlug = '';
   export let statsOpen = false;
   export let statsActiveCardIdx = null;
   export let statsPanelMode = null;
@@ -18,21 +16,8 @@
   const dispatch = createEventDispatcher();
 
   let feedEl;
-  let autoplayObserver = null;
-  let observedCount = 0;
-  let autoplayDelay = null; // setTimeout id (desktop) or rAF id (mobile)
-  let autoplayDelayIsMobile = false;
-  let pendingIndex = null;
   let currentIndex = 0;
   let wheelCooldown = false;
-
-  function cancelAutoplayDelay() {
-    if (autoplayDelay === null) return;
-    if (autoplayDelayIsMobile) cancelAnimationFrame(autoplayDelay);
-    else clearTimeout(autoplayDelay);
-    autoplayDelay = null;
-    pendingIndex = null;
-  }
 
   // Track active videos and play overlays per card index
   let activeVideoIdx = null;
@@ -46,10 +31,6 @@
   function isEmbeddableUrl(url) {
     if (!url) return false;
     return /streamff\.(link|com)\/v\//i.test(url) || /streamain\.com\//i.test(url);
-  }
-
-  function isScorebatEmbed(h) {
-    return h.videoEmbed && h.videoEmbed.indexOf('scorebat.com') !== -1;
   }
 
   function isYoutubeUrl(url) {
@@ -188,120 +169,55 @@
   }
 
   onMount(() => {
-    setupAutoplayObserver();
     window.addEventListener('keydown', handleKeydown);
-
-    return () => {
-      if (autoplayObserver) autoplayObserver.disconnect();
-      window.removeEventListener('keydown', handleKeydown);
-    };
+    return () => window.removeEventListener('keydown', handleKeydown);
   });
 
-  // Observe any newly added cards without tearing down the existing observer
-  $: if (feedEl && highlights.length > observedCount) {
-    tick().then(observeNewCards);
-  }
+  // A partial swipe can reveal 40% of two cards before snapping back. Pick
+  // one owner from the scroll position instead of racing observer callbacks.
+  function trackViewport(node) {
+    let frame = null;
+    let height = node.clientHeight;
+    let initialized = false;
 
-  function setupAutoplayObserver() {
-    if (!feedEl) return;
-    if (autoplayObserver) {
-      autoplayObserver.disconnect();
-      autoplayObserver = null;
-      observedCount = 0;
+    function syncCard() {
+      frame = null;
+      if (!node.clientHeight) return;
+      if (height !== node.clientHeight) {
+        height = node.clientHeight;
+        node.scrollTop = currentIndex * height;
+      }
+      const index = Math.max(0, Math.min(highlights.length - 1, Math.round(node.scrollTop / height)));
+      if (initialized && index === currentIndex) return;
+      initialized = true;
+      currentIndex = index;
+      const highlight = highlights[index];
+      if (activeVideoIdx !== null) handleStopVideo(activeVideoIdx);
+      dispatch('cardVisible', { index, highlight });
+      if (canAutoplay(highlight)) {
+        activeVideoIdx = index;
+        dispatch('ambientPause', { paused: true });
+        if (highlight.contentType !== 'play') markWatched(highlight);
+      } else if (isPlayable(highlight)) {
+        playOverlayVisible = { ...playOverlayVisible, [index]: true };
+      }
     }
 
-    // On mobile the browser chrome (address bar, safe area) can shrink the
-  // viewport enough that 60% of a full-height card never intersects. Use a
-  // lower threshold on touch devices so autoplay fires reliably.
-  const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  const intersectThreshold = isMobile ? 0.4 : 0.6;
-
-  autoplayObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const card = entry.target;
-        const idx = parseInt(card.dataset.idx);
-        const h = highlights[idx];
-        if (!h) return;
-
-        if (entry.isIntersecting && entry.intersectionRatio >= intersectThreshold) {
-          currentIndex = idx;
-
-          dispatch('cardVisible', { index: idx, highlight: h });
-
-          const shouldAutoplay = canAutoplay(h);
-          if (shouldAutoplay) {
-            cancelAutoplayDelay();
-            pendingIndex = idx;
-            // On mobile: activate via rAF to stay within the scroll gesture context.
-            // setTimeout breaks iOS Safari's autoplay permission chain.
-            // On desktop: small delay to avoid activating on fast scroll-past.
-            if (isMobile) {
-              autoplayDelayIsMobile = true;
-              autoplayDelay = requestAnimationFrame(() => {
-                autoplayDelay = null;
-                if (activeVideoIdx !== idx) {
-                  if (activeVideoIdx !== null) handleStopVideo(activeVideoIdx);
-                  activeVideoIdx = idx;
-                  dispatch('ambientPause', { paused: true });
-                  if (h.contentType !== 'play') markWatched(h);
-                }
-              });
-            } else {
-              autoplayDelayIsMobile = false;
-              autoplayDelay = setTimeout(() => {
-                autoplayDelay = null;
-                if (activeVideoIdx !== idx) {
-                  if (activeVideoIdx !== null) handleStopVideo(activeVideoIdx);
-                  activeVideoIdx = idx;
-                  dispatch('ambientPause', { paused: true });
-                  if (h.contentType !== 'play') markWatched(h);
-                }
-              }, 90);
-            }
-          } else if (isPlayable(h)) {
-            playOverlayVisible = { ...playOverlayVisible, [idx]: true };
-          }
-
-        } else {
-          // Card left view — cancel any pending autoplay for this card first
-          if (pendingIndex === idx) cancelAutoplayDelay();
-          if (activeVideoIdx === idx) {
-            handleStopVideo(idx);
-          }
-          playOverlayVisible = { ...playOverlayVisible, [idx]: false };
-
-          // Close stats if this was the stats card
-          if (statsOpen && statsActiveCardIdx === idx) {
-            dispatch('toggleStats', { highlight: h, mode: statsPanelMode, cardIndex: idx });
-          }
-        }
-      });
-    }, {
-      root: feedEl,
-      threshold: intersectThreshold,
-      rootMargin: '0px'
-    });
-
-    // Observe all card elements
-    const cards = feedEl.querySelectorAll('.card[data-idx]');
-    cards.forEach(card => {
-      autoplayObserver.observe(card);
-    });
-    observedCount = cards.length;
-  }
-
-  // Observe only cards that haven't been observed yet (appended during infinite scroll)
-  function observeNewCards() {
-    if (!feedEl) return;
-    if (!autoplayObserver) {
-      setupAutoplayObserver();
-      return;
+    function schedule() {
+      if (frame === null) frame = requestAnimationFrame(syncCard);
     }
-    const cards = feedEl.querySelectorAll('.card[data-idx]');
-    for (let i = observedCount; i < cards.length; i++) {
-      autoplayObserver.observe(cards[i]);
-    }
-    observedCount = cards.length;
+
+    const resize = new ResizeObserver(schedule);
+    resize.observe(node);
+    node.addEventListener('scroll', schedule, { passive: true });
+    schedule();
+    return {
+      destroy() {
+        node.removeEventListener('scroll', schedule);
+        resize.disconnect();
+        if (frame !== null) cancelAnimationFrame(frame);
+      },
+    };
   }
 
 </script>
@@ -318,6 +234,7 @@
     class="feed"
     role="main"
     bind:this={feedEl}
+    use:trackViewport
     on:scroll={() => dispatch('feedScroll')}
     on:touchstart={() => dispatch('feedScroll')}
     on:wheel|nonpassive={handleWheel}

@@ -14,7 +14,7 @@
   const dispatch = createEventDispatcher();
 
   let videoEl;
-  let progressFill;
+  let pendingPlay = null;
   let rafId = null;
   let progressPct = 0;
   let isPaused = true;
@@ -135,10 +135,8 @@
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = src;
       video.loop = true;
-      video.muted = true;
       video.load();
-      const p = video.play();
-      if (p) p.then(() => { video.muted = isMuted; }).catch(() => {});
+      tryAutoplay(video);
     }
   }
 
@@ -392,16 +390,9 @@
     return sanitizeEmbed(e);
   }
 
-  // Sync muted state to native video
-  $: if (videoEl) {
-    videoEl.muted = isMuted;
-  }
-
-  // Sync muted state to iframe by toggling mute param
-  $: if (isActive && isIframe && !isDirect) {
-    // We can't directly control iframe mute after load without reloading.
-    // This is handled by the stop/restart cycle when mute toggles.
-  }
+  // Leave preloaded videos silent. Assigning muted=false after a muted play()
+  // has already started makes mobile Safari pause playback without warning.
+  $: if (videoEl) videoEl.muted = !isActive || isMuted;
 
   let lastProgressTime = 0;
   function startProgress(timestamp = 0) {
@@ -421,7 +412,6 @@
   function onVideoPlay() {
     isPaused = false;
     isBuffering = false;
-    startProgress();
   }
 
   function onVideoPause() {
@@ -438,15 +428,19 @@
   function onVideoError() {
     isBuffering = false;
     mediaError = true;
-    // If direct MP4 proxy failed (e.g. expired twimg URL) and an embed exists, fall back cleanly
-    if (embed && !fallbackActive) {
-      fallbackActive = true;
-    }
+    stopProgress();
   }
 
-  function onVideoLoadStart() {
-    // Don't show spinner on load start — only show it when the active video
-    // is actually stalled mid-playback (onVideoWaiting handles that).
+  function retryVideo() {
+    if (!videoEl || !isActive) return;
+    mediaError = false;
+    userPaused = false;
+    isBuffering = true;
+    if (isHlsUrl(videoSrc)) attachHls(videoEl, videoSrc);
+    else {
+      videoEl.load();
+      tryAutoplay(videoEl);
+    }
   }
 
   function onVideoWaiting() {
@@ -454,7 +448,14 @@
   }
 
   function onVideoPlaying() {
-    if (isActive) dispatch('playing');
+    if (!isActive || userPaused || document.hidden) {
+      videoEl?.pause();
+      return;
+    }
+    isPaused = false;
+    stopProgress();
+    startProgress();
+    dispatch('playing');
     isBuffering = false;
   }
 
@@ -462,20 +463,49 @@
     isBuffering = false;
   }
 
-  // If the browser's native autoplay attribute didn't fire (common when Svelte
-  // dynamically inserts the element), force muted play. Called from on:canplay
-  // (native src / iOS HLS) and MANIFEST_PARSED (HLS.js desktop).
-  function tryAutoplay(video) {
-    if (!video || !isActive || userPaused || !video.paused) return;
-    video.muted = true;
-    const p = video.play();
-    if (p && p.then) {
-      p.then(() => {
-        video.muted = isMuted;
-      }).catch(() => {
+  async function tryAutoplay(video) {
+    if (!video || video !== videoEl || !isActive || document.hidden || userPaused || mediaError ||
+        !video.paused || pendingPlay === video) return;
+    pendingPlay = video;
+    video.muted = isMuted;
+    try {
+      await video.play();
+    } catch (error) {
+      // Rapid swiping aborts pending plays. Only a policy denial on the visible
+      // player should change sound state for the rest of the feed.
+      if (video !== videoEl || !isActive || userPaused || error.name !== 'NotAllowedError') return;
+      if (!video.muted) {
+        video.muted = true;
         dispatch('forcemute');
-      });
+        try {
+          await video.play();
+          return;
+        } catch (retry) {
+          if (retry.name !== 'NotAllowedError' || video !== videoEl || !isActive) return;
+        }
+      }
+      userPaused = true;
+      isPaused = true;
+      isBuffering = false;
+    } finally {
+      if (pendingPlay === video) pendingPlay = null;
     }
+  }
+
+  function followVisibility(video) {
+    function sync() {
+      if (document.hidden) video.pause();
+      else tryAutoplay(video);
+    }
+    document.addEventListener('visibilitychange', sync);
+    return {
+      destroy() {
+        document.removeEventListener('visibilitychange', sync);
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      },
+    };
   }
 
   function triggerTapFlash() {
@@ -494,18 +524,17 @@
     triggerTapFlash();
     if (videoEl.paused) {
       userPaused = false;
-      videoEl.play();
+      tryAutoplay(videoEl);
     } else {
       userPaused = true;
       videoEl.pause();
     }
   }
 
-  function onProgressClick(e) {
-    if (!videoEl || !videoEl.duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
-    videoEl.currentTime = pct * videoEl.duration;
+  function seek(e) {
+    if (!videoEl || !Number.isFinite(videoEl.duration)) return;
+    progressPct = e.currentTarget.valueAsNumber;
+    videoEl.currentTime = progressPct * videoEl.duration / 100;
   }
 
   // When isActive goes false, stop progress animation and reset per-activation flags
@@ -536,6 +565,7 @@
   onDestroy(() => {
     stopProgress();
     detachHls();
+    if (tapFlashTimer) clearTimeout(tapFlashTimer);
     if (embedTimer) clearTimeout(embedTimer);
     if (typeof window !== 'undefined') window.removeEventListener('message', onYouTubeMessage);
   });
@@ -609,6 +639,7 @@
   $: if (isActive && isYouTubeEmbed) {
     embedFailed = false;
     fallbackActive = false;
+    if (tapFlashTimer) clearTimeout(tapFlashTimer);
     if (embedTimer) clearTimeout(embedTimer);
     if (typeof window !== 'undefined') window.addEventListener('message', onYouTubeMessage);
   } else {
@@ -673,10 +704,10 @@
       <video
         bind:this={videoEl}
         src={nativeVideoSrc}
-        autoplay={isActive && !!nativeVideoSrc}
+        use:followVisibility
         loop={!!nativeVideoSrc}
         preload={isActive ? "auto" : "metadata"}
-        muted={isMuted}
+        muted={!isActive || isMuted}
         playsinline
         webkit-playsinline="true"
         referrerpolicy="no-referrer"
@@ -686,13 +717,14 @@
         on:error={onVideoError}
         on:click={onVideoClick}
         on:canplay={() => { onVideoCanPlay(); tryAutoplay(videoEl); }}
-        on:loadstart={onVideoLoadStart}
         on:waiting={onVideoWaiting}
         on:playing={onVideoPlaying}
         on:stalled={onVideoWaiting}
       ></video>
       <!-- Buffering spinner -->
-      {#if isBuffering}
+      {#if mediaError}
+        <button class="video-retry" on:click={retryVideo}>Tap to retry</button>
+      {:else if isBuffering}
         <div class="video-buffering" aria-hidden="true">
           <div class="video-buffering-spinner"></div>
         </div>
@@ -701,7 +733,7 @@
       <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
         class="video-tap-overlay"
-        class:paused={isPaused}
+        class:paused={isPaused && !mediaError && !isBuffering}
         class:flash={tapFlash}
         on:click={onVideoClick}
       >
@@ -723,21 +755,18 @@
   {/if}
 </div>
 
-<!-- Progress bar (only for direct video) -->
-{#if isDirect && activeUrl}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div
+{#if isActive && isDirect && activeUrl}
+  <input
     class="video-progress"
-    data-idx={index}
-    on:click={onProgressClick}
-  >
-    <div
-      class="video-progress-fill"
-      bind:this={progressFill}
-      style="width: {progressPct}%"
-    ></div>
-  </div>
+    type="range"
+    aria-label="Seek video"
+    min="0"
+    max="100"
+    step="0.1"
+    value={progressPct}
+    style="--progress: {progressPct}%"
+    on:input={seek}
+  />
 {/if}
 
 <style>
@@ -808,6 +837,9 @@
   }
 
   .video-retry {
+    width: 100%;
+    color: white;
+    border: 0;
     position: absolute;
     inset: 0;
     z-index: 3;
