@@ -1,5 +1,5 @@
-import { it, expect } from 'vitest';
-import { playCandidate, fixtureForPost, showsPitch, isSinglePlay } from '../src/plays';
+import { it, expect, vi } from 'vitest';
+import { pitchPreview, playCandidate, fixtureForPost, showsPitch, isSinglePlay } from '../src/plays';
 import type { Match } from '../src/types';
 import type { TwitterHighlight } from '@topbin/twitter';
 
@@ -54,4 +54,18 @@ it('limits timeline requests to clubs with a possible fixture and league account
   expect(hasRecentFixture(games, now)).toBe(true);
   expect(hasRecentFixture(games, now - 86400000)).toBe(false);
   expect(hasRecentFixture(games, now + 4 * 86400000)).toBe(false);
+});
+
+it('requests only trusted JPEG thumbnails and rejects redirects without following them', async () => {
+  const request = vi.fn().mockResolvedValue(new Response(null, { status: 302 }));
+  vi.stubGlobal('fetch', request);
+  try {
+    expect(await pitchPreview('https://example.org/video.jpg')).toBe(false);
+    expect(request).not.toHaveBeenCalled();
+    await expect(pitchPreview('https://pbs.twimg.com/thumb/image.jpg')).rejects.toThrow('HTTP 302');
+    expect(request).toHaveBeenCalledWith('https://pbs.twimg.com/thumb/image?format=jpg&name=small',
+      expect.objectContaining({ redirect: 'manual' }));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

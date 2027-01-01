@@ -55,7 +55,11 @@ export function showsPitch({ width, height, data }: { width: number; height: num
 
 export async function pitchPreview(url?: string): Promise<boolean> {
   if (!url || !/^https:\/\/pbs\.twimg\.com\/[\w/-]+\.jpe?g$/i.test(url)) return false;
-  const response = await fetch(url + ':small', { redirect: 'error', signal: AbortSignal.timeout(6000) });
+  const thumbnail = url.replace(/\.jpe?g$/i, '?format=jpg&name=small');
+  const response = await fetch(thumbnail, {
+    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'image/jpeg' },
+    redirect: 'manual', signal: AbortSignal.timeout(6000),
+  });
   if (!response.ok) throw new Error('Thumbnail HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes.length > 512_000) return false;

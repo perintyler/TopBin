@@ -44,7 +44,12 @@ export class TwitterExtractor implements HighlightExtractor {
         try {
           checked++;
           if (!await pitchPreview(th.thumbnailUrl)) continue;
-        } catch {
+        } catch (error) {
+          if (previewErrors === 0) {
+            await logger.warn('plays:preview-failed', {
+              error_message: String(error).slice(0, 200),
+            });
+          }
           previewErrors++;
           continue;
         }
