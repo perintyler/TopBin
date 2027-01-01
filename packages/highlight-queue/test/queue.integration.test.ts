@@ -805,6 +805,16 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     expect(batch?.highlights[1].story).toBeDefined();
   });
 
+  it('distinguishes Chelsea FC highlights from EA FC simulations', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const id of ['club', 'game']) seedHighlight(db, { id, source: 'youtube' });
+    db.run("UPDATE highlights SET title = 'Chelsea FC | Match Highlights' WHERE id = 'club'");
+    db.run("UPDATE highlights SET title = 'Match Highlights (EA FC 27)' WHERE id = 'game'");
+    const batch = await new HighlightQueue(makeD1(db), 1).pop();
+    expect(batch?.highlights.map(h => h.id)).toEqual(['club']);
+  });
+
   it('excludes stale, future, unresolved and simulated clips even on replay', async () => {
     const db = new SQL.Database();
     db.run(SCHEMA);

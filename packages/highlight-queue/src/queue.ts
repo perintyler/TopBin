@@ -40,7 +40,10 @@ export class HighlightQueue {
       'resumen', 'resumo', 'moments', 'momentos', 'sintesi', 'résumé', 'zusammenfassung',
       'parada', 'but de', 'tor des', 'all angles',
     ].map(term => `lower(h.title) LIKE '%${term}%'`).join(' OR ')})`,
-    ...['simulation', 'gameplay', 'pes 2', 'ea fc', 'eafc', 'ps5', 'watchalong',
+    // Match game names at a word boundary so Chelsea FC is still eligible.
+    ...['ea fc', 'eafc', 'pes 2'].map(term =>
+      `(' ' || lower(coalesce(h.title, ''))) NOT GLOB '*[^a-z0-9]${term}*'`),
+    ...['simulation', 'gameplay', 'ps5', 'watchalong',
       'watch along', 'live stream', 'press conference', 'preview', 'prediction',
       'training session', 'post-match interview', 'throwback', 'on this day', 'podcast']
       .map(term => `lower(coalesce(h.title, '')) NOT LIKE '%${term}%'`),
