@@ -1,6 +1,7 @@
 // etl/extractors/matches/espn.ts
 // Extract match data from ESPN public scoreboard API (no auth required)
 
+import { logger } from '@topbin/observability';
 import type { Match } from '../../types';
 import type { ExtractorResult, MatchExtractor } from '../types';
 import { matchIdFromMatch } from '@topbin/matching';
@@ -35,6 +36,14 @@ export class EspnMatchExtractor implements MatchExtractor {
         batch.map(([, slug]) => fetchScoreboard(slug, dateFromStr, dateToStr))
       );
       results.push(...batchResults);
+    }
+
+    const failures = results.filter(result => result.status === 'rejected');
+    if (failures.length) {
+      await logger.warn('espn:scoreboard_failed', {
+        count: failures.length,
+        error_message: String(failures[0].reason).slice(0, 240),
+      });
     }
 
     for (let i = 0; i < entries.length; i++) {

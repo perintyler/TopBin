@@ -682,7 +682,16 @@ function mapScoreboardEvents(events: any[]): ScoreboardMatch[] {
 export async function fetchScoreboard(leagueSlug: string, date: string, dateTo?: string): Promise<ScoreboardMatch[]> {
   const dates = expandDates(date, dateTo);
   const results = await Promise.allSettled(
-    dates.map(d => siteApi(`/${leagueSlug}/scoreboard?dates=${d}`)),
+    dates.map(async d => {
+      const path = `/${leagueSlug}/scoreboard?dates=${d}`;
+      try {
+        return await siteApi(path);
+      } catch (error) {
+        // Some ESPN regions serve only the standard scoreboard host.
+        if (!(error instanceof Error) || !/^ESPN API (403|404|5\d\d):/.test(error.message)) throw error;
+        return espnFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer${path}`);
+      }
+    }),
   );
 
   const seenIds = new Set<string>();
