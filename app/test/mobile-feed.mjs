@@ -94,6 +94,17 @@ try {
     assert.ok(await page.locator('.card-video').count() <= 5);
     assert.ok(await page.locator('video').count() <= 2);
   }
+  // The empty part of the stats strip used to intercept Share on short screens.
+  await page.setViewportSize({ width: 568, height: 260 });
+  await expectPlaying(0);
+  const blocked = await page.locator('.card[data-idx="0"] button:visible').evaluateAll(buttons =>
+    buttons.filter(button => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return !button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }).map(button => button.ariaLabel)
+  );
+  assert.deepEqual(blocked, []);
+
   // WebKit permission belongs to the element. Exercise that path under
   // Chrome as well so a new element per swipe cannot silently regress it.
   const safari = await browser.newPage({

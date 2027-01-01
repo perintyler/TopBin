@@ -188,10 +188,9 @@
   <div class="card-team-glow"></div>
 
   <!-- Play overlay (tap to play) -->
-  {#if hasVideo}
+  {#if hasVideo && showPlayOverlay && !isActive}
     <div
-      class="play-overlay"
-      class:visible={showPlayOverlay && !isActive}
+      class="play-overlay visible"
       data-idx={index}
       on:click={onPlay}
     >
@@ -466,7 +465,8 @@
     position: absolute;
     bottom: calc(32px + var(--safe-bottom));
     left: calc(16px + env(safe-area-inset-left));
-    right: 70px;
+    width: fit-content;
+    max-width: calc(100% - 86px - env(safe-area-inset-left));
     z-index: 12;
     display: flex;
     flex-direction: row;
