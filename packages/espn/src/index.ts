@@ -6,8 +6,8 @@ import { namesMatch } from '@topbin/matching';
 // Constants
 // ============================================================
 
-const SITE_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
-const STANDINGS_BASE = 'https://site.api.espn.com/apis/v2/sports/soccer';
+const SITE_BASE = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
+const STANDINGS_BASE = 'https://site.web.api.espn.com/apis/v2/sports/soccer';
 const CORE_BASE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
 
 export const LEAGUE_SLUGS: Record<string, string> = {
@@ -82,7 +82,7 @@ export const COMPETITION_NAMES: Record<string, string> = {
   CONCACAF_NL: 'CONCACAF Nations League',
 };
 
-const DELAY_MS = 1500;
+const DELAY_MS = 50;
 const MAX_PER_RUN = 20;
 const HIGHLIGHTS_MAX_PER_RUN_DEFAULT = 15;
 
@@ -442,6 +442,7 @@ async function espnFetch(url: string): Promise</* eslint-disable @typescript-esl
   lastRequestTime = Date.now();
   const res = await fetch(url, {
     headers: { 'Accept': 'application/json' },
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
     throw new Error(`ESPN API ${res.status}: ${url}`);
@@ -622,12 +623,29 @@ function mapRawVideo(v: any): VideoInfo {
 // Public API functions
 // ============================================================
 
-export async function fetchScoreboard(leagueSlug: string, date: string, dateTo?: string): Promise<ScoreboardMatch[]> {
-  const dateParam = dateTo ? `${date}-${dateTo}` : date;
-  const data = await siteApi(`/${leagueSlug}/scoreboard?dates=${dateParam}`);
-  if (!data.events) return [];
+/** Expand YYYYMMDD (or YYYY-MM-DD) start/end into individual YYYYMMDD strings (max 14 days).
+ *  site.web.api.espn.com returns 400 on date ranges (YYYYMMDD-YYYYMMDD) and 200 on single dates. */
+function expandDates(date: string, dateTo?: string): string[] {
+  const clean = (s: string) => s.replace(/-/g, '');
+  const startStr = clean(date);
+  if (!dateTo) return [startStr];
+  const endStr = clean(dateTo);
+  if (endStr <= startStr) return [startStr];
 
-  return data.events.map((event: any) => {
+  const toDate = (s: string) =>
+    new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T12:00:00Z`);
+  const cur = toDate(startStr);
+  const end = toDate(endStr);
+  const dates: string[] = [];
+  while (cur <= end && dates.length < 14) {
+    dates.push(cur.toISOString().split('T')[0].replace(/-/g, ''));
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return dates;
+}
+
+function mapScoreboardEvents(events: any[]): ScoreboardMatch[] {
+  return events.map((event: any) => {
     const comp = event.competitions[0];
     const home = comp.competitors.find((c: any) => c.homeAway === 'home');
     const away = comp.competitors.find((c: any) => c.homeAway === 'away');
@@ -659,6 +677,35 @@ export async function fetchScoreboard(leagueSlug: string, date: string, dateTo?:
       away: mapCompetitor(away),
     };
   });
+}
+
+export async function fetchScoreboard(leagueSlug: string, date: string, dateTo?: string): Promise<ScoreboardMatch[]> {
+  const dates = expandDates(date, dateTo);
+  const results = await Promise.allSettled(
+    dates.map(d => siteApi(`/${leagueSlug}/scoreboard?dates=${d}`)),
+  );
+
+  const seenIds = new Set<string>();
+  const allEvents: any[] = [];
+  let succeeded = 0;
+  let lastError: unknown;
+
+  for (const r of results) {
+    if (r.status === 'fulfilled') {
+      succeeded++;
+      for (const ev of r.value?.events || []) {
+        if (!seenIds.has(ev.id)) {
+          seenIds.add(ev.id);
+          allEvents.push(ev);
+        }
+      }
+    } else {
+      lastError = r.reason;
+    }
+  }
+
+  if (succeeded === 0 && lastError) throw lastError;
+  return mapScoreboardEvents(allEvents);
 }
 
 export async function fetchMatchesForLeagues(competitionCodes: string[], window: TimeWindow): Promise<MatchRow[]> {
@@ -935,15 +982,34 @@ export async function findEspnEvent(match: MatchReference): Promise<string | nul
 
   const d = new Date(match.utcDate.split('T')[0] + 'T12:00:00Z');
   const dayBefore = new Date(d.getTime() - 24 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '');
+  const matchDay = d.toISOString().split('T')[0].replace(/-/g, '');
   const dayAfter = new Date(d.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '');
 
-  const data = await siteApi(`/${leagueSlug}/scoreboard?dates=${dayBefore}-${dayAfter}`);
-  if (!data.events || data.events.length === 0) {
+  const dayResults = await Promise.allSettled([
+    siteApi(`/${leagueSlug}/scoreboard?dates=${dayBefore}`),
+    siteApi(`/${leagueSlug}/scoreboard?dates=${matchDay}`),
+    siteApi(`/${leagueSlug}/scoreboard?dates=${dayAfter}`),
+  ]);
+
+  const seenIds = new Set<string>();
+  const events: any[] = [];
+  for (const r of dayResults) {
+    if (r.status === 'fulfilled' && Array.isArray(r.value?.events)) {
+      for (const ev of r.value.events) {
+        if (!seenIds.has(ev.id)) {
+          seenIds.add(ev.id);
+          events.push(ev);
+        }
+      }
+    }
+  }
+
+  if (events.length === 0) {
     console.log(`[espn] No events found for ${dayBefore}-${dayAfter} in ${leagueSlug}`);
     return null;
   }
 
-  for (const event of data.events) {
+  for (const event of events) {
     const comp = event.competitions[0];
     if (!comp) continue;
     const home = comp.competitors.find((c: any) => c.homeAway === 'home');
@@ -965,7 +1031,7 @@ export async function findEspnEvent(match: MatchReference): Promise<string | nul
     }
   }
 
-  console.log(`[espn] No team match for ${match.homeTeam} vs ${match.awayTeam} among ${data.events.length} events on ${match.utcDate.split('T')[0]}`);
+  console.log(`[espn] No team match for ${match.homeTeam} vs ${match.awayTeam} among ${events.length} events on ${match.utcDate.split('T')[0]}`);
   return null;
 }
 
@@ -1164,6 +1230,7 @@ export class EspnClient {
     await this.throttle();
     const res = await this.fetchFn(url, {
       headers: { 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`ESPN API ${res.status}: ${url}`);
     return res.json() as Promise<T>;

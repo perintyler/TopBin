@@ -9,4 +9,5 @@ export interface Match {
   competition_code: string;
   status: 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'POSTPONED';
   utc_date: string;
+  espn_match_id?: string;
 }

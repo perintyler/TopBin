@@ -153,13 +153,18 @@ describe('isVideoAlive', () => {
 
   // --- Reddit DASH (v.redd.it) ---
 
-  it('marks v.redd.it URLs as dead (DASH not natively playable)', async () => {
+  it('marks dead v.redd.it URLs as dead when DASH manifest fails', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 404 });
+
     const alive = await isVideoAlive(row({
       video_url: 'https://v.redd.it/cj0a5b60mktg1',
     }));
 
     expect(alive).toBe(false);
-    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://v.redd.it/cj0a5b60mktg1/DASHPlaylist.mpd',
+      expect.objectContaining({ method: 'HEAD' }),
+    );
   });
 
   // --- Direct video ---

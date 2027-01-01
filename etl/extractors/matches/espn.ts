@@ -10,9 +10,9 @@ export class EspnMatchExtractor implements MatchExtractor {
   async extract(date: string): Promise<ExtractorResult<Match>> {
     const targetDate = new Date(date);
     const dateFrom = new Date(targetDate);
-    dateFrom.setDate(dateFrom.getDate() - 3);
+    dateFrom.setDate(dateFrom.getDate() - 2);
     const dateTo = new Date(targetDate);
-    dateTo.setDate(dateTo.getDate() + 4);
+    dateTo.setDate(dateTo.getDate() + 2);
 
     const dateFromStr = dateFrom.toISOString().split('T')[0].replace(/-/g, '');
     const dateToStr = dateTo.toISOString().split('T')[0].replace(/-/g, '');
@@ -20,10 +20,22 @@ export class EspnMatchExtractor implements MatchExtractor {
     const allMatches: Match[] = [];
     const rawByLeague: Record<string, unknown> = {};
 
-    const entries = Object.entries(LEAGUE_SLUGS);
-    const results = await Promise.allSettled(
-      entries.map(([, slug]) => fetchScoreboard(slug, dateFromStr, dateToStr))
-    );
+    // Deduplicate identical ESPN slugs (e.g. ZAP and SAPL both map to rsa.1 — prefer SAPL)
+    const slugToCode = new Map<string, string>();
+    for (const [code, slug] of Object.entries(LEAGUE_SLUGS)) {
+      if (code === 'ZAP' && LEAGUE_SLUGS.SAPL === slug) continue;
+      if (!slugToCode.has(slug)) slugToCode.set(slug, code);
+    }
+    const entries = [...slugToCode.entries()].map(([slug, code]) => [code, slug] as const);
+    const results: PromiseSettledResult<Awaited<ReturnType<typeof fetchScoreboard>>>[] = [];
+    const CONCURRENCY = 4;
+    for (let i = 0; i < entries.length; i += CONCURRENCY) {
+      const batch = entries.slice(i, i + CONCURRENCY);
+      const batchResults = await Promise.allSettled(
+        batch.map(([, slug]) => fetchScoreboard(slug, dateFromStr, dateToStr))
+      );
+      results.push(...batchResults);
+    }
 
     for (let i = 0; i < entries.length; i++) {
       const [code] = entries[i];
@@ -34,8 +46,10 @@ export class EspnMatchExtractor implements MatchExtractor {
       rawByLeague[code] = events;
 
       for (const ev of events) {
-        const homeTeam = ev.home.shortName || ev.home.name;
-        const awayTeam = ev.away.shortName || ev.away.name;
+        // Prefer full displayName over single-word shortName (e.g. "Orlando City" vs "Orlando",
+        // "Portland Timbers" vs "Portland") so cross-source namesMatch() and canonical keys align.
+        const homeTeam = ev.home.name || ev.home.shortName;
+        const awayTeam = ev.away.name || ev.away.shortName;
 
         const matchKey = matchIdFromMatch({
           homeTeam,
@@ -54,6 +68,7 @@ export class EspnMatchExtractor implements MatchExtractor {
           competition_code: code,
           status: mapEspnStatus(ev.status, ev.completed),
           utc_date: ev.date,
+          espn_match_id: ev.id,
         });
       }
     }

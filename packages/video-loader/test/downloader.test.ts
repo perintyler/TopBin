@@ -72,7 +72,7 @@ describe('downloadVideo (streaming)', { timeout: 120_000 }, () => {
     let receivedBytes = 0;
 
     const result = await downloadVideo({
-      url: 'https://www.youtube.com/watch?v=jMna91WyG5M',
+      url: 'https://www.youtube.com/watch?v=3j26ZkPwDc4',
       upload: async (stream, metadata) => {
         receivedMetadata = metadata;
         for await (const chunk of stream as AsyncIterable<Uint8Array>) {
