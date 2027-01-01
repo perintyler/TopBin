@@ -4,7 +4,8 @@ import type { Match, Highlight, ExtractorResult, HighlightExtractor } from '../t
 import { fetchTwitterApiHighlights, setAnthropicApiKey, setTwitterBearerToken } from '@topbin/twitter';
 import { logger } from '@topbin/observability';
 import type { TwitterConfig } from '@topbin/twitter';
-import { matchIdFromHighlight, namesMatch, resolveCompetitionCode } from '@topbin/matching';
+import { HANDLE_TO_TEAM } from '@topbin/twitter';
+import { fixtureForPost, playCandidate, pitchPreview } from '../plays';
 import { TWITTER_CONFIG } from './twitter-accounts';
 
 export class TwitterExtractor implements HighlightExtractor {
@@ -20,97 +21,41 @@ export class TwitterExtractor implements HighlightExtractor {
     try {
       const twitterHighlights = await Promise.race([
         fetchTwitterApiHighlights(this.config, {
-          from: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          from: new Date(Date.now() - 48 * 60 * 60 * 1000),
         }),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Twitter extraction timed out after 300s')), 300_000)
         ),
       ]);
 
-      // Resolve partial highlights against known fixtures
-      let resolved = 0;
+      const highlights: Highlight[] = [];
+      let matched = 0, checked = 0, previewErrors = 0;
       for (const th of twitterHighlights) {
-        const hasHome = th.homeTeam !== 'Unknown';
-        const hasAway = th.awayTeam !== 'Unknown';
-        if (hasHome && hasAway) continue;
-
-        const highlightDate = th.publishedAt.split('T')[0];
-        const leagueCode = resolveCompetitionCode(th.league);
-
-        // Allow ±1 day for late-night matches
-        const prevDate = new Date(new Date(highlightDate).getTime() - 86400000).toISOString().split('T')[0];
-        const nextDate = new Date(new Date(highlightDate).getTime() + 86400000).toISOString().split('T')[0];
-        const validDates = new Set([prevDate, highlightDate, nextDate]);
-
-        if (hasHome || hasAway) {
-          // One team known — find fixture by team + date + league
-          const knownTeam = hasHome ? th.homeTeam : th.awayTeam;
-          const candidates = matches.filter(m => {
-            const matchDate = m.utc_date.split('T')[0];
-            if (!validDates.has(matchDate)) return false;
-            if (leagueCode && m.competition_code !== leagueCode) return false;
-            return namesMatch(m.home_team, knownTeam) || namesMatch(m.away_team, knownTeam);
-          });
-
-          if (candidates.length !== 1) continue;
-
-          const fixture = candidates[0];
-          const knownIsHome = namesMatch(fixture.home_team, knownTeam);
-          th.homeTeam = fixture.home_team;
-          th.awayTeam = fixture.away_team;
-          if (!knownIsHome && hasHome && th.homeScore !== undefined) {
-            const tmpScore = th.homeScore;
-            th.homeScore = th.awayScore;
-            th.awayScore = tmpScore;
-          }
-          if (th.league === 'Unknown') th.league = fixture.competition;
-          resolved++;
-        } else if (leagueCode) {
-          // Both teams unknown but league is known — find the single fixture for that league + date
-          const candidates = matches.filter(m => {
-            const matchDate = m.utc_date.split('T')[0];
-            if (!validDates.has(matchDate)) return false;
-            return m.competition_code === leagueCode;
-          });
-
-          // Only resolve if there's exactly one match in that league on that date
-          if (candidates.length !== 1) continue;
-
-          const fixture = candidates[0];
-          th.homeTeam = fixture.home_team;
-          th.awayTeam = fixture.away_team;
-          if (th.league === 'Unknown') th.league = fixture.competition;
-          resolved++;
+        if (!playCandidate(th.title, th.durationSeconds)) continue;
+        const fixture = fixtureForPost(th, matches, HANDLE_TO_TEAM[th.sourceAccount.toLowerCase()]);
+        if (!fixture) continue;
+        matched++;
+        if (!th.videoUrl.startsWith('https://video.twimg.com/')) continue;
+        try {
+          checked++;
+          if (!await pitchPreview(th.thumbnailUrl)) continue;
+        } catch {
+          previewErrors++;
+          continue;
         }
+        highlights.push({
+          source: 'twitter', source_account: th.sourceAccount, title: th.title,
+          home_team: fixture.home_team, away_team: fixture.away_team,
+          home_score: fixture.home_score ?? undefined, away_score: fixture.away_score ?? undefined,
+          league: fixture.competition, league_code: fixture.competition_code,
+          match_key: fixture.match_key, match_date: fixture.utc_date,
+          published_at: th.publishedAt, duration_seconds: th.durationSeconds,
+          video_url: th.videoUrl, video_embed: th.videoEmbed, thumbnail_url: th.thumbnailUrl,
+          content_type: 'play',
+        });
       }
-      if (resolved > 0) {
-        logger.info(`[TwitterExtractor] Fixture resolution filled ${resolved} partial highlights`);
-      }
-
-      const highlights: Highlight[] = twitterHighlights.map((th) => {
-        const matchKey = matchIdFromHighlight({
-          homeTeam: th.homeTeam,
-          awayTeam: th.awayTeam,
-          publishedAt: th.publishedAt,
-          league: th.league,
-        }) ?? undefined;
-
-        return {
-          source: 'twitter' as const,
-          source_account: th.sourceAccount,
-          title: th.title,
-          home_team: th.homeTeam,
-          away_team: th.awayTeam,
-          home_score: th.homeScore,
-          away_score: th.awayScore,
-          video_url: th.videoUrl,
-          video_embed: th.videoEmbed,
-          thumbnail_url: th.thumbnailUrl,
-          match_key: matchKey,
-          published_at: th.publishedAt,
-          league: th.league,
-          duration_seconds: th.durationSeconds,
-        };
+      await logger.info('plays:club-filter', {
+        total: twitterHighlights.length, matched, checked, previewErrors, count: highlights.length,
       });
 
       return {

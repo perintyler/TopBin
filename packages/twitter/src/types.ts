@@ -54,6 +54,7 @@ export interface ParsedTweet {
   tweetId: string;
   videoUrl?: string;
   thumbnailUrl?: string;
+  durationSeconds?: number;
   hashtags: string[];
   mentions: string[];
   urls: string[];

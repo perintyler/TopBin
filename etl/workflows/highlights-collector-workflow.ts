@@ -14,6 +14,7 @@ import { extractEmbedId } from '@topbin/scorebat';
 import type { Match, Highlight } from '@topbin/highlight-collector';
 import { findEspnEvent, fetchMatchHighlights, LEAGUE_SLUGS } from '@topbin/espn';
 import type { MatchReference } from '@topbin/espn';
+import { isSinglePlay } from '../../packages/highlight-collector/src/plays';
 import { logger } from '@topbin/observability';
 import { HIGHLIGHT_SOURCES } from '../../config/highlights';
 
@@ -57,12 +58,12 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
     });
 
     // Run each extractor as a separate step so failures are isolated
-    const redditHighlights = await step.do('extract-reddit', {
+    const redditHighlights = HIGHLIGHT_SOURCES.reddit.enabled ? await step.do('extract-reddit', {
       retries: { limit: 1, delay: '5 seconds' },
     }, async () => {
       const result = await new RedditExtractor().extract(matches);
       return result.data;
-    }).catch(() => [] as Highlight[]);
+    }).catch(() => [] as Highlight[]) : [];
 
     const scorebatHighlights = HIGHLIGHT_SOURCES.scorebat.enabled
       ? await step.do('extract-scorebat', {
@@ -96,17 +97,28 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
       retries: { limit: 1, delay: '10 seconds' },
     }, async () => {
       const result = await new TwitterExtractor(undefined, this.env.ANTHROPIC_API_KEY, this.env.TWITTER_PUBLIC_BEARER_TOKEN).extract(matches);
-      return result.data;
+      // Twitter offers several MP4 renditions of the same post.
+      const { results } = await this.env.DB.prepare(
+        `SELECT video_embed FROM highlights WHERE source = 'twitter'
+         AND content_type = 'play' AND published_at >= date('now', '-3 days')`
+      ).all<{ video_embed: string }>();
+      const seen = new Set(results.map(row => row.video_embed));
+      return result.data.filter(h => {
+        if (!h.video_embed) return true;
+        if (seen.has(h.video_embed)) return false;
+        seen.add(h.video_embed);
+        return true;
+      });
     }).catch(() => [] as Highlight[]);
 
     // ESPN: call public API for each finished match to find highlight videos
     // Fetch match keys that already have ESPN highlights so we can prioritize matches without
-    const existingEspnKeys = await step.do('fetch-espn-keys', async () => {
+    const existingEspnKeys = new Set(await step.do('fetch-espn-keys', async () => {
       const { results } = await this.env.DB.prepare(
-        `SELECT DISTINCT match_key FROM highlights WHERE source = 'espn'`
+        `SELECT DISTINCT match_key FROM highlights WHERE source = 'espn' AND content_type = 'play' AND published_at >= date('now', '-7 days')`
       ).all();
-      return new Set((results || []).map((r: any) => r.match_key as string));
-    });
+      return (results || []).map((r: any) => r.match_key as string);
+    }));
 
     const espnHighlights = await step.do('extract-espn', {
       retries: { limit: 1, delay: '5 seconds' },
@@ -148,7 +160,7 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
             || v.coverageType === 'OnePlay'
             || /game highlight/i.test(v.headline)
             || /goal/i.test(v.headline) || /scores/i.test(v.headline));
-          const picks = reels.length > 0 ? reels : videos.slice(0, 1);
+          const picks = reels.filter(v => !v.expirationDate || Date.parse(v.expirationDate) > Date.now());
 
           for (const v of picks) {
             const hasDirectMp4 = !!v.mp4Url;
@@ -184,7 +196,8 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
               published_at: ref.utcDate,
               league: m.competition_code,
               league_code: m.competition_code,
-              content_type: isHighlight ? 'highlight' : 'commentary',
+              duration_seconds: v.duration,
+              content_type: isSinglePlay(v, videoUrl) ? 'play' : isHighlight ? 'highlight' : 'commentary',
             });
           }
         } catch {

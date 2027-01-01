@@ -1,0 +1,38 @@
+import { it, expect } from 'vitest';
+import { playCandidate, fixtureForPost, showsPitch, isSinglePlay } from '../src/plays';
+import type { Match } from '../src/types';
+import type { TwitterHighlight } from '@topbin/twitter';
+
+it('requires a timed action clip and rejects promotional and historical posts', () => {
+  expect(playCandidate('What a volley!', 24)).toBe(true);
+  for (const title of ['Goal of the season', 'Training saves', 'Goal reaction', 'OTD: goal!', 'Tickets ⚽']) {
+    expect(playCandidate(title, 24)).toBe(false);
+  }
+  for (const duration of [undefined, 6, 61]) expect(playCandidate('Goal!', duration)).toBe(false);
+});
+
+it('links next-day clips to a unique played match involving the account', () => {
+  const post = { publishedAt: '2026-12-31T09:00Z', homeTeam: 'Unknown', awayTeam: 'Unknown' } as TwitterHighlight;
+  const game = { utc_date: '2026-12-30T20:00Z', home_team: 'Arsenal', away_team: 'Liverpool', status: 'FINISHED' } as Match;
+  const future = { ...game, utc_date: '2026-12-31T15:00Z' };
+  expect(fixtureForPost(post, [game, future], 'Liverpool')).toBe(game);
+  expect(fixtureForPost(post, [future], 'Liverpool')).toBeUndefined();
+  expect(fixtureForPost(post, [game, game], 'Liverpool')).toBeUndefined();
+  expect(fixtureForPost(post, [game], 'Chelsea')).toBeUndefined();
+});
+
+it('requires turf across the image', () => {
+  const data = new Uint8Array(90 * 90 * 4);
+  for (let i = 0; i < data.length; i += 4) data.set([80, 150, 60, 255], i);
+  expect(showsPitch({ data, width: 90, height: 90 })).toBe(true);
+  data.fill(0, 0, 90 * 72 * 4);
+  expect(showsPitch({ data, width: 90, height: 90 })).toBe(false);
+});
+
+it('excludes restricted video and discussion from ESPN plays', () => {
+  const clip = { headline: 'A great save', duration: 30, coverageType: 'OnePlay' };
+  expect(isSinglePlay(clip, 'clip.mp4')).toBe(true);
+  expect(isSinglePlay(clip, 'US_ONLY.mp4')).toBe(false);
+  expect(isSinglePlay({ ...clip, geoRestrictions: ['US'] }, 'clip.mp4')).toBe(false);
+  expect(isSinglePlay({ ...clip, headline: 'Why the goal stood' }, 'clip.mp4')).toBe(false);
+});

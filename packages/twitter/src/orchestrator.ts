@@ -11,7 +11,7 @@
  */
 
 import type { TwitterHighlight, TwitterConfig, TimeWindow } from './types';
-import { resolveUserId, getUserTweets, ensureQueryIds } from './api-client';
+import { resolveUserId, getUserTweets, ensureQueryIds, resetTwitterRunState } from './api-client';
 import { filterVideoTweets } from './dedup';
 import { extractMatchFromTweet } from './extraction';
 import { enrichFromReplies, type TweetWithMatch } from './enrichment';
@@ -25,12 +25,13 @@ export async function fetchTwitterApiHighlights(
   config: TwitterConfig,
   window?: TimeWindow,
 ): Promise<TwitterHighlight[]> {
+  resetTwitterRunState();
   const enabledAccounts = config.accounts.filter(a => a.enabled).map(a => a.handle);
   const accountsPerRun = config.accounts_per_run;
 
-  // Rotate accounts each run using hour-of-day as offset
-  // This ensures different accounts are polled across successive 30-min cron runs
-  const offset = new Date().getHours() * 2 + (new Date().getMinutes() >= 30 ? 1 : 0);
+  // Advance by accountsPerRun each hour so 100% of enabled accounts are covered in round-robin
+  const hourSlot = Math.floor(Date.now() / (60 * 60 * 1000));
+  const offset = enabledAccounts.length > 0 ? (hourSlot * accountsPerRun) % enabledAccounts.length : 0;
   const accounts: string[] = [];
   for (let i = 0; i < Math.min(accountsPerRun, enabledAccounts.length); i++) {
     accounts.push(enabledAccounts[(offset + i) % enabledAccounts.length]);
@@ -79,12 +80,12 @@ export async function fetchTwitterApiHighlights(
       }));
 
       // 4. Enrich (replies)
-      await enrichFromReplies(results, account);
+      if (!sourceAccountTeam) await enrichFromReplies(results, account);
 
       // 5. LLM fallback
       const needsLlm = results
         .map((r, i) => ({ tweet: r.tweet, index: i }))
-        .filter(({ index }) => results[index].match.home === 'Unknown');
+        .filter(({ index }) => !sourceAccountTeam && results[index].match.home === 'Unknown');
 
       if (needsLlm.length > 0) {
         try {

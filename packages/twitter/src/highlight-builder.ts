@@ -64,5 +64,6 @@ export function buildHighlight(
     publishedAt: new Date(tweet.createdAt).toISOString(),
     source: 'twitter',
     sourceAccount: account,
+    durationSeconds: tweet.durationSeconds,
   };
 }

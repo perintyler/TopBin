@@ -3,14 +3,14 @@
 
 sources:
   reddit:
-    enabled: true
+    enabled: false  # Unauthenticated reddit .json/.rss blocked (403/429/HTML)
   scorebat:
-    enabled: true
+    enabled: false  # ScoreBat v1/v3 free feed deprecated & frozen since 2026-04-27
   twitter:
     enabled: true
   espn:
     enabled: true
   youtube_rss:
-    enabled: true
+    enabled: true   # Official match recaps
   youtube_search:
-    enabled: true
+    enabled: false  # Open search returned simulations and score graphics

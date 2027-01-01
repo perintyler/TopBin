@@ -1,10 +1,10 @@
 // Auto-generated from config/highlights.yaml — or edit directly.
 
 export const HIGHLIGHT_SOURCES = {
-  reddit: { enabled: true },
-  scorebat: { enabled: true },
+  reddit: { enabled: false },
+  scorebat: { enabled: false },
   twitter: { enabled: true },
   espn: { enabled: true },
   youtube_rss: { enabled: true },
-  youtube_search: { enabled: true },
+  youtube_search: { enabled: false },
 } as const;

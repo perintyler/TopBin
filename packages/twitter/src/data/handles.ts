@@ -28,6 +28,7 @@ export const HANDLE_TO_TEAM: Record<string, string> = {
   'nottinghamforest': 'Nottingham Forest',
   'fulhamfc': 'Fulham',
   'brentfordfc': 'Brentford',
+  'bhafc': 'Brighton',
   'officialbhafc': 'Brighton',
   'burnleyofficial': 'Burnley',
   'lufc': 'Leeds United',

@@ -48,6 +48,14 @@ let QUERY_ID_SEARCH_TIMELINE = 'rkp6b4vtR9u7v3naGoOzUQ';
 let QUERY_ID_USER_HIGHLIGHTS = 'urOz-DvGvd5FX0HZOezJ-w';
 let QUERY_ID_TWEET_DETAIL = 'xIYgDwjboktoFeXe_fgacw';
 let queryIdsRefreshed = false;
+let queryIdRefreshExhausted = false;
+let tweetDetailDisabled = false;
+
+/** Reset per-run circuit breakers so isolate reuse doesn't permanently disable endpoints. */
+export function resetTwitterRunState(): void {
+  queryIdRefreshExhausted = false;
+  tweetDetailDisabled = false;
+}
 
 // ── Standard features required by X's GraphQL endpoints ──
 
@@ -142,7 +150,7 @@ async function getGuestToken(): Promise<string> {
 // ── Query ID refresh from X's JS bundle ──
 
 async function refreshQueryIds(): Promise<void> {
-  if (queryIdsRefreshed) return;
+  if (queryIdsRefreshed || queryIdRefreshExhausted) return;
   try {
     const pageRes = await fetch('https://x.com', {
       headers: { 'User-Agent': USER_AGENT },
@@ -150,22 +158,22 @@ async function refreshQueryIds(): Promise<void> {
     });
     const html = await pageRes.text();
 
-    // Find all JS bundle URLs (main + chunks) — SearchTimeline may be in a separate chunk
+    // Find all JS bundle URLs (responsive-web/client-web or x-web)
     const bundleUrls: string[] = [];
     const mainJsMatch = html.match(
       /https:\/\/abs\.twimg\.com\/responsive-web\/client-web\/main\.[a-f0-9]+\.js/,
     );
     if (mainJsMatch) bundleUrls.push(mainJsMatch[0]);
 
-    // Also grab client-web-legacy and other client-web bundles
-    const chunkRe = /https:\/\/abs\.twimg\.com\/responsive-web\/client-web[^"'\s]*.js/g;
+    const chunkRe = /https:\/\/abs\.twimg\.com\/(?:responsive-web\/client-web|x-web\/x-web)[^"'\s]*\.js/g;
     let chunkMatch: RegExpExecArray | null;
     while ((chunkMatch = chunkRe.exec(html)) !== null) {
       if (!bundleUrls.includes(chunkMatch[0])) bundleUrls.push(chunkMatch[0]);
     }
 
     if (bundleUrls.length === 0) {
-      logger.warn('Twitter query ID refresh: no JS bundle URLs found');
+      queryIdRefreshExhausted = true;
+      logger.warn('Twitter query ID refresh: no JS bundle URLs found (disabling further refresh attempts)');
       return;
     }
 
@@ -200,6 +208,9 @@ async function refreshQueryIds(): Promise<void> {
     if (ops.TweetDetail) QUERY_ID_TWEET_DETAIL = ops.TweetDetail;
 
     queryIdsRefreshed = true;
+    if (Object.keys(ops).length === 0) {
+      queryIdRefreshExhausted = true;
+    }
     const found = Object.keys(ops).join(', ');
     logger.info('Twitter query IDs refreshed', {
       bundles: bundleUrls.length,
@@ -209,6 +220,7 @@ async function refreshQueryIds(): Promise<void> {
       UserTweets: QUERY_ID_USER_TWEETS,
     });
   } catch (err) {
+    queryIdRefreshExhausted = true;
     logger.warn('Twitter query ID refresh failed', {
       error_message: err instanceof Error ? err.message : String(err),
     });
@@ -266,10 +278,10 @@ async function graphqlFetch(
     'Content-Type': 'application/json',
   };
 
-  let res = await fetch(url, { headers });
+  let res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
 
-  // 404 = stale query ID → refresh from X's JS bundle and retry
-  if (res.status === 404) {
+  // 404 = stale query ID → refresh from X's JS bundle once and retry
+  if (res.status === 404 && !queryIdRefreshExhausted) {
     logger.warn('Twitter GraphQL 404, refreshing query IDs', { operationName, queryId });
     queryIdsRefreshed = false;
     await refreshQueryIds();
@@ -277,18 +289,19 @@ async function graphqlFetch(
     if (newQueryId !== queryId) {
       url = `https://x.com/i/api/graphql/${newQueryId}/${operationName}?${params}`;
       await rateLimit();
-      res = await fetch(url, { headers });
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
     }
   }
 
-  // 403 = guest token expired → refresh and retry
-  if (res.status === 403) {
-    logger.warn('Twitter guest token expired, refreshing');
+  // 403 or 429 = guest token expired or rate-limited → rotate guest token and retry once
+  if (res.status === 403 || res.status === 429) {
+    logger.warn('Twitter guest token expired or rate-limited, rotating', { status: res.status });
     guestToken = null;
     const newToken = await activateGuestToken();
     await rateLimit();
     res = await fetch(url, {
       headers: { ...headers, 'x-guest-token': newToken },
+      signal: AbortSignal.timeout(15_000),
     });
   }
 
@@ -314,20 +327,28 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
       result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
 
     if (!tweet?.legacy) return null;
+    // Skip retweets and pinned entries
+    if (tweet.legacy.retweeted_status_result) return null;
+    if (typeof entry?.entryId === 'string' && entry.entryId.startsWith('pinned-')) return null;
 
     const legacy = tweet.legacy;
     const text: string = legacy.full_text;
     const createdAt: string = legacy.created_at;
     const tweetId: string = legacy.id_str || tweet.rest_id || '';
 
-    // Extract video URL (highest bitrate MP4)
+    // Extract video URL (prefer ~720p MP4 <= 1.5Mbps for fast mobile proxy playback, skip animated_gif)
     let videoUrl: string | undefined;
     let thumbnailUrl: string | undefined;
+    let durationSeconds: number | undefined;
     const media = legacy.extended_entities?.media;
     if (media) {
       for (const m of media) {
-        if (m.type === 'video' || m.type === 'animated_gif') {
+        if (m.type === 'video') {
+          if (m.ext_media_availability?.status === 'Unavailable') continue;
           thumbnailUrl = m.media_url_https;
+          if (typeof m.video_info?.duration_millis === 'number' && m.video_info.duration_millis > 0) {
+            durationSeconds = Math.round(m.video_info.duration_millis / 1000);
+          }
           const mp4Variants = (m.video_info?.variants || [])
             .filter(
               (v: { content_type: string; bitrate?: number }) =>
@@ -338,7 +359,9 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
                 (b.bitrate || 0) - (a.bitrate || 0),
             );
           if (mp4Variants.length > 0) {
-            videoUrl = mp4Variants[0].url;
+            const preferred = mp4Variants.find((v: { bitrate?: number }) => (v.bitrate || 0) <= 1_500_000);
+            videoUrl = (preferred ?? mp4Variants[0]).url;
+            break;
           }
         } else if (!thumbnailUrl && m.type === 'photo') {
           thumbnailUrl = m.media_url_https;
@@ -356,7 +379,7 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
       (u: { expanded_url: string }) => u.expanded_url,
     );
 
-    return { text, createdAt, tweetId, videoUrl, thumbnailUrl, hashtags, mentions, urls };
+    return { text, createdAt, tweetId, videoUrl, thumbnailUrl, durationSeconds, hashtags, mentions, urls };
   } catch {
     return null;
   }
@@ -452,6 +475,7 @@ export async function getTweetReplies(
   tweetId: string,
   count = 10,
 ): Promise<ParsedTweet[]> {
+  if (tweetDetailDisabled) return [];
   try {
     const data = await graphqlFetch(
       'TweetDetail',
@@ -501,10 +525,19 @@ export async function getTweetReplies(
 
     return replies.slice(0, count);
   } catch (err) {
-    logger.warn('Twitter TweetDetail failed', {
-      tweetId,
-      error_message: err instanceof Error ? err.message : String(err),
-    });
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('404')) {
+      tweetDetailDisabled = true;
+      logger.warn('Twitter TweetDetail 404 — disabling reply enrichment for this run', {
+        tweetId,
+        error_message: msg,
+      });
+    } else {
+      logger.warn('Twitter TweetDetail failed', {
+        tweetId,
+        error_message: msg,
+      });
+    }
     return [];
   }
 }

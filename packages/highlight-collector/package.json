@@ -10,6 +10,7 @@
     "@topbin/scorebat": "workspace:*",
     "@topbin/twitter": "workspace:*",
     "@topbin/youtube": "workspace:*",
-    "@topbin/observability": "workspace:*"
+    "@topbin/observability": "workspace:*",
+    "jpeg-js": "0.4.4"
   }
 }
