@@ -25,7 +25,7 @@ export class TwitterExtractor implements HighlightExtractor {
       );
       const twitterHighlights = accounts.length === 0 ? [] : await Promise.race([
         fetchTwitterApiHighlights({ ...this.config, accounts }, {
-          from: new Date(Date.now() - 48 * 60 * 60 * 1000),
+          from: new Date(Date.now() - 96 * 60 * 60 * 1000),
         }),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Twitter extraction timed out after 300s')), 300_000)
@@ -37,7 +37,10 @@ export class TwitterExtractor implements HighlightExtractor {
       for (const th of twitterHighlights) {
         if (!playCandidate(th.title, th.durationSeconds)) continue;
         candidates++;
-        const fixture = fixtureForPost(th, matches, HANDLE_TO_TEAM[th.sourceAccount.toLowerCase()]);
+        const account = th.sourceAccount.toLowerCase();
+        const tags = [...th.title.matchAll(/@(\w+)/g)].map(m => HANDLE_TO_TEAM[m[1].toLowerCase()]).filter(Boolean);
+        const club = account === 'skybetchamp' && tags.length === 1 ? tags[0] : HANDLE_TO_TEAM[account];
+        const fixture = fixtureForPost(th, matches, club);
         if (!fixture) continue;
         matched++;
         if (!th.videoUrl.startsWith('https://video.twimg.com/')) continue;
@@ -65,7 +68,7 @@ export class TwitterExtractor implements HighlightExtractor {
         });
       }
       await logger.info('plays:club-filter', {
-        eligibleAccounts: accounts.length, total: twitterHighlights.length, candidates, matched, checked, previewErrors, count: highlights.length,
+        eligibleAccounts: accounts.length, rejected: twitterHighlights.length - highlights.length, total: twitterHighlights.length, candidates, matched, checked, previewErrors, count: highlights.length,
       });
 
       return {
@@ -76,12 +79,7 @@ export class TwitterExtractor implements HighlightExtractor {
       };
     } catch (error) {
       logger.error('[TwitterExtractor] Error:', error);
-      return {
-        data: [],
-        raw: null,
-        source: 'twitter',
-        extractedAt: new Date().toISOString(),
-      };
+      throw error;
     }
   }
 }

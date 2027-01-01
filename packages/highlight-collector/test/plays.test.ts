@@ -53,7 +53,7 @@ it('limits timeline requests to clubs with a possible fixture and league account
   expect(hasRecentFixture(games, now, 'Chelsea')).toBe(false);
   expect(hasRecentFixture(games, now)).toBe(true);
   expect(hasRecentFixture(games, now - 86400000)).toBe(false);
-  expect(hasRecentFixture(games, now + 4 * 86400000)).toBe(false);
+  expect(hasRecentFixture(games, now + 6 * 86400000)).toBe(false);
 });
 
 it('requests only trusted JPEG thumbnails and rejects redirects without following them', async () => {
@@ -68,4 +68,13 @@ it('requests only trusted JPEG thumbnails and rejects redirects without followin
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('matches a league clip by a unique scorer even if given and family names are reversed', () => {
+  const post = { sourceAccount: 'SkyBetChamp', title: 'Ji-sung Eom with a ROCKET', publishedAt: '2026-12-29T23:28Z' } as TwitterHighlight;
+  const game = { competition_code: 'ELC', utc_date: '2026-12-29T20:00Z', status: 'FINISHED',
+    events: JSON.stringify([{ type: 'goal', player: 'Eom Ji-Sung' }]) } as unknown as Match;
+  expect(fixtureForPost(post, [game])).toBe(game);
+  expect(fixtureForPost(post, [game, game])).toBeUndefined();
+  expect(playCandidate('A late winner from back in March 2019', 20)).toBe(false);
 });

@@ -49,11 +49,13 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
     const matches = await step.do('fetch-matches', async () => {
       const { results } = await this.env.DB.prepare(`
         SELECT match_key, home_team, away_team, home_score, away_score,
-               competition, competition_code, status, utc_date
+               competition, competition_code, status, utc_date,
+               CASE WHEN competition_code = 'ELC' THEN events END AS events
         FROM matches
         WHERE utc_date >= datetime('now', '-' || ? || ' days')
+          AND status IN ('LIVE', 'FINISHED') AND utc_date <= datetime('now', '+1 day')
         ORDER BY utc_date DESC
-      `).bind(daysBack).all();
+      `).bind(Math.max(daysBack, 6)).all();
       return results as unknown as Match[];
     });
 
@@ -96,11 +98,11 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
     const twitterHighlights = await step.do('extract-twitter', {
       retries: { limit: 1, delay: '10 seconds' },
     }, async () => {
-      const result = await new TwitterExtractor(undefined, this.env.ANTHROPIC_API_KEY, this.env.TWITTER_PUBLIC_BEARER_TOKEN).extract(matches);
+      const result = await new TwitterExtractor(undefined, undefined, this.env.TWITTER_PUBLIC_BEARER_TOKEN).extract(matches);
       // Twitter offers several MP4 renditions of the same post.
       const { results } = await this.env.DB.prepare(
         `SELECT video_embed FROM highlights WHERE source = 'twitter'
-         AND content_type = 'play' AND published_at >= date('now', '-3 days')`
+         AND content_type = 'play' AND published_at >= date('now', '-6 days')`
       ).all<{ video_embed: string }>();
       const seen = new Set(results.map(row => row.video_embed));
       return result.data.filter(h => {
@@ -109,7 +111,10 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
         seen.add(h.video_embed);
         return true;
       });
-    }).catch(() => [] as Highlight[]);
+    }).catch(async err => {
+      await logger.error('plays:twitter-failed', err);
+      return [] as Highlight[];
+    });
 
     // ESPN: call public API for each finished match to find highlight videos
     // Fetch match keys that already have ESPN highlights so we can prioritize matches without

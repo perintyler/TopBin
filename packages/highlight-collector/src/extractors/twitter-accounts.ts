@@ -743,6 +743,166 @@ export const TWITTER_CONFIG: TwitterConfig = {
       "handle": "NWSL",
       "category": "womens",
       "enabled": false
+    },
+    {
+      "handle": "IpswichTown",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "WBA",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "SheffieldUnited",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "pnefc",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "MillwallFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "CAFCofficial",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "BCFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "BristolCity",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "CardiffCityFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "WatfordFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "OfficialBWFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "stokecity",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Boro",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Pompey",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Wrexham_AFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "QPR",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "NorwichCityFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "dcfcofficial",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "SouthamptonFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Rovers",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "SLBenfica",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "AlTaawounFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "AlkholoodClub",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "alhazem_fc",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "AlNassrFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Alhilal_FC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "ittihad",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "ALAHLI_FC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Ettifaq",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "AlShababSaudiFC",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "Alqadsiah",
+      "category": "club",
+      "enabled": true
+    },
+    {
+      "handle": "SkyBetChamp",
+      "category": "league",
+      "enabled": true
     }
   ]
 };
