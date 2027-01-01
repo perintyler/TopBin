@@ -223,7 +223,7 @@
       aria-label={score ? `Score: ${highlight.homeTeam} ${highlight.homeScore}, ${highlight.awayTeam} ${highlight.awayScore}` : undefined}
     >
       {#if isPlay}
-        <div class="play-byline">{highlight.sourceAccount ? '@' + highlight.sourceAccount : 'ESPN'} <span>· {highlight.durationSeconds}s</span></div>
+        <div class="play-byline">{highlight.sourceAccount ? '@' + highlight.sourceAccount : 'ESPN'} <span>· {highlight.durationSeconds}s{highlight.playType && highlight.playType !== 'Play' ? ' · ' + highlight.playType : ''}</span></div>
         <div class="play-caption">{caption}</div>
         <div class="play-fixture">{highlight.homeTeam} <strong>{score ?? 'vs'}</strong> {highlight.awayTeam}</div>
         <div class="play-date">{highlight.league} · {formatDate(highlight.matchDate).split(',')[0]}</div>

@@ -10,7 +10,7 @@ export function planPlayback(url, low, original, connection = navigator.connecti
   const { saveData, effectiveType, downlink, rtt, type } = connection || {};
   const limited = saveData || /2g|3g/.test(effectiveType) || (downlink > 0 && downlink < 2.5)
     || rtt >= 400 || Date.now() < constrainedUntil;
-  const fast = !limited && type !== 'cellular' && (downlink >= 8 || type === 'wifi' || type === 'ethernet');
+  const fast = !limited && (type === 'wifi' || type === 'ethernet') && (!downlink || downlink >= 12);
   // The first item is both the preload and playback rendition. Never upgrade
   // mid-playback. On a hard failure let a broken low rendition retry standard.
   const choices = limited ? [low, url] : fast ? [original, url, low] : [url, low];

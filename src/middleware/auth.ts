@@ -67,6 +67,9 @@ export function isPublicSharePath(pathname: string): boolean {
 }
 
 export function isPublicPath(pathname: string): boolean {
+  if (pathname === '/' || pathname === '/api/feed/batch' || pathname === '/api/team-logos' ||
+    /^\/highlights\/[^/]+(?:\/(?:stats|events))?\/?$/.test(pathname) ||
+    /^\/api\/feed\/by-slug\/[^/]+$/.test(pathname)) return true;
   if (pathname === '/health' || pathname === '/api/health' || pathname.startsWith('/auth/') || pathname === '/privacy') return true;
   // Allow static assets through without auth
   if (/\.(js|css|svg|png|jpg|jpeg|gif|webp|ico|woff2?|json|map)(\?|$)/i.test(pathname)) return true;

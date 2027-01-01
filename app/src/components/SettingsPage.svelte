@@ -1,6 +1,11 @@
 <script>
   import { createEventDispatcher } from 'svelte';
 
+  export let guest = true;
+  export let follows = [];
+  export let suggestions = [];
+  $: interests = [...new Set([...suggestions, ...follows])];
+  let reset = false;
   export let isOpen = false;
   export let selectedLeagues = [];
 
@@ -81,6 +86,27 @@
       </div>
 
       <div class="settings-body">
+        <div class="taste">
+          <strong>More in your feed</strong>
+          <p>Choose favorites for your next batch. Your picks and viewing preferences stay in this browser.</p>
+          <div class="topics">
+            {#each interests as key}
+              <button class:chosen={follows.includes(key)} aria-pressed={follows.includes(key)}
+                on:click={() => { reset = false; dispatch('follow',key); }}>
+                {follows.includes(key) ? '✓' : '+'} {key.split(':')[1]}
+              </button>
+            {/each}
+          </div>
+          <button class="clear-profile" on:click={() => { dispatch('resetTaste'); reset = true; }}>
+            {reset ? 'Preferences cleared' : 'Reset recommendations'}
+          </button>
+        </div>
+        {#if guest}
+          <a class="settings-row" href="/auth/login">
+            <span class="settings-row-text"><span class="settings-row-label">Sign in with Google</span>
+            <span class="settings-row-hint">Save likes, history and league filters</span></span>
+          </a>
+        {:else}
         <button class="settings-row" on:click={() => window.location.href = '/settings/leagues'}>
           <div class="settings-row-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -160,12 +186,21 @@
             </div>
           </button>
         {/if}
+        {/if}
       </div>
     </div>
   </dialog>
 {/if}
 
 <style>
+  .taste { padding: 16px; background: #14141de8; border-radius: 14px; border: 1px solid #ffffff22; color: white; font-size: 15px; }
+  .taste p { color: #c2c1ce; font-size: 13px; line-height: 1.4; margin: 6px 0 12px; }
+  .topics { display: flex; flex-wrap: wrap; gap: 7px; }
+  .taste button { background: #ffffff10; color: white; border: 1px solid #ffffff29; border-radius: 24px; min-height: 42px; padding: 0 13px; font-size: 14px; cursor: pointer; }
+  .topics button.chosen { background: #533f91; border-color: #a98afc; }
+  .taste .clear-profile { padding: 0; border: none; color: #c1bbfe; background: none; font-size: 13px; }
+  a.settings-row { text-decoration: none; box-sizing: border-box; }
+
   .settings-modal {
     border: none;
     padding: 0;

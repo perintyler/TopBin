@@ -10,6 +10,7 @@
   export let loadingStory = false;
   export let storyOpen = false;
   export let isDeveloper = false;
+  export let guest = true;
   export let freshMode = false;
   export let isShareMode = false;
 
@@ -79,16 +80,22 @@
   }
 
   function handleVideoPlaying(h) {
-    if (h.contentType === 'play') markWatched(h);
+
     dispatch('ambientPause', { paused: true });
   }
 
   function markWatched(h) {
-    if (isShareMode || freshMode) return;
+    if (guest || isShareMode || freshMode) return;
     if (h.watched) return;
     h.watched = true;
     highlights = highlights; // trigger reactivity
-    fetch('/api/watched/' + encodeURIComponent(h.id), { method: 'POST' }).catch(() => {});
+    fetch('/api/watched/' + encodeURIComponent(h.id), { method: 'POST', keepalive: true }).catch(() => {});
+  }
+
+  function handleEngagement(e) {
+    const { highlight, seconds, completion } = e.detail;
+    if (seconds >= 5 || completion >= .5) markWatched(highlight);
+    dispatch('engagement', e.detail);
   }
 
   function handleCardShare(e) {
@@ -101,10 +108,18 @@
 
   function handleCardLike(e) {
     const { highlight } = e.detail;
+    if (guest) {
+      highlight.liked = !highlight.liked;
+      highlight.disliked = false;
+      highlights = highlights;
+      dispatch('engagement', { highlight, vote: highlight.liked ? 3 : 0 });
+      return;
+    }
     fetch('/api/like/' + encodeURIComponent(highlight.id), { method: 'POST' })
       .then(r => r.json())
       .then(data => {
         highlight.liked = data.liked;
+        dispatch('engagement', { highlight, vote: data.liked ? 3 : 0 });
         highlights = highlights; // trigger reactivity
       })
       .catch(() => {});
@@ -116,10 +131,18 @@
 
   function handleCardDislike(e) {
     const { highlight } = e.detail;
+    if (guest) {
+      highlight.disliked = !highlight.disliked;
+      highlight.liked = false;
+      highlights = highlights;
+      dispatch('engagement', { highlight, vote: highlight.disliked ? -4 : 0 });
+      return;
+    }
     fetch('/api/dislike/' + encodeURIComponent(highlight.id), { method: 'POST' })
       .then(r => r.json())
       .then(data => {
         highlight.disliked = data.disliked;
+        dispatch('engagement', { highlight, vote: data.disliked ? -4 : 0 });
         highlights = highlights; // trigger reactivity
       })
       .catch(() => {});
@@ -262,6 +285,7 @@
         on:dislike={handleCardDislike}
         on:muteToggle={handleMuteToggle}
         on:forcemute
+        on:engagement={handleEngagement}
         on:videoPlaying={() => handleVideoPlaying(highlight)}
       />
     {/each}

@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { learn, topics } from './lib/taste.js';
   import Feed from './components/Feed.svelte';
   import StatsOverlay from './components/StatsOverlay.svelte';
 
@@ -22,6 +23,60 @@
   const PREFETCH_AHEAD = 4;
   let fetching = false;
   let feedExhausted = false;
+  let nextFailed = false;
+  let guest = true;
+  let replay = false;
+  let widen = false;
+  let missingShare = false;
+  let copied = false;
+  let weights = new Map();
+  let follows = [];
+  let tasteKey = 'topbin:taste:guest';
+  function loadTaste(key) {
+    tasteKey = 'topbin:taste:' + key;
+    weights = new Map();
+    follows = [];
+    if (freshMode) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(tasteKey));
+      if (saved) {
+        weights = new Map(saved.weights);
+        follows = Array.isArray(saved.follows) ? saved.follows : [];
+      }
+    } catch {}
+  }
+  function saveTaste() {
+    if (freshMode) return;
+    try { localStorage.setItem(tasteKey, JSON.stringify({ weights: [...weights], follows })); } catch {}
+  }
+  function resetTaste() {
+    weights = new Map();
+    follows = [];
+    saveTaste();
+  }
+  function toggleFollow({ detail }) {
+    follows = follows.includes(detail) ? follows.filter(t => t !== detail) : [detail, ...follows].slice(0, 16);
+    saveTaste();
+  }
+  function engagement({ detail }) {
+    if (isShareRoute || freshMode) return;
+    weights = learn(weights, detail.highlight, detail);
+    saveTaste();
+    if (!guest && !detail.vote) track('play:engagement', {
+      seconds: detail.seconds, completion: detail.completion, rewatches: detail.rewatches,
+      play_type: detail.highlight.playType, league: detail.highlight.leagueCode
+    });
+  }
+  function restart(showAll = false) {
+    if (fetching) return;
+    currentIndex = 0;
+    highlights = [];
+    widen = showAll;
+    replay = feedExhausted = error = nextFailed = false;
+    isLoading = true;
+    updateRoute({ slug: '' });
+    fetchBatch();
+  }
 
   // Deep link token from URL
   const initialRoute = parseRoute();
@@ -93,24 +148,32 @@
     try {
       const params = new URLSearchParams();
       if (freshMode) params.set('fresh', '1');
-      if (highlights.length) params.set('exclude', highlights.slice(-120).map(h => h.id).join(','));
+      const hints = new Map([...follows.map(key => [key, 5]), ...[...weights].filter(([k]) => !follows.includes(k))]);
+      if (hints.size) params.set('taste', JSON.stringify([...hints].map(([k,v]) => [k,+v.toFixed(2)])));
+      if (replay) params.set('replay','1');
+      if (widen) params.set('widen','1');
+      if (highlights.length) params.set('exclude', highlights.flatMap(h => [h.id, ...(h.alternateIds || [])]).slice(-300).join(','));
       const res = await fetch('/api/feed/batch?' + params);
       if (res.status === 401) { window.location.href = '/auth/login'; return; }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
+      replay = data.bucket === 'plays-replay';
+      nextFailed = false;
       if (!data.highlights || data.highlights.length === 0) {
         feedExhausted = true;
         isLoading = false;
         return;
       }
-      const existingIds = new Set(highlights.map(h => h.id));
+      const existingIds = new Set(highlights.flatMap(h => [h.id, ...(h.alternateIds || [])]));
       const fresh = data.highlights.filter(h => !existingIds.has(h.id));
+      if (!fresh.length) feedExhausted = true;
       if (fresh.length > 0) {
         highlights = [...highlights, ...fresh];
       }
       isLoading = false;
       error = false;
     } catch (err) {
+      nextFailed = highlights.length > 0;
       if (highlights.length === 0) {
         isLoading = false;
         error = true;
@@ -135,12 +198,22 @@
   async function fetchSharedHighlight(slug) {
     try {
       const res = await fetch('/api/feed/share/' + encodeURIComponent(slug));
+      missingShare = res.status === 404;
       if (!res.ok) return;
       const data = await res.json();
       if (data.highlight) {
         highlights = [data.highlight];
       }
     } catch {}
+  }
+
+  async function retryInitial() {
+    error = false;
+    isLoading = true;
+    if (isShareRoute) await fetchSharedHighlight(deepLinkSlug);
+    else await fillBuffer();
+    isLoading = false;
+    error = !highlights.length && !feedExhausted;
   }
 
   async function fillBuffer() {
@@ -159,7 +232,10 @@
     }).catch(() => {});
 
     // Load user info (developer flag + league preferences)
-    fetch('/api/me').then(r => r.ok ? r.json() : null).then(data => {
+    loadTaste('guest');
+    const identity = fetch('/api/me').then(r => r.ok ? r.json() : null).then(data => {
+      guest = !data?.id;
+      if (!guest) loadTaste(data.id);
       if (data?.developer) isDeveloper = true;
       else if (isAdminRoute) window.location.href = '/';
       if (Array.isArray(data?.leagues)) selectedLeagues = data.leagues;
@@ -167,6 +243,7 @@
 
     // Load initial highlights: deep link first, then fill buffer
     (async () => {
+      if (!isShareRoute) await Promise.race([identity, new Promise(r => setTimeout(r, 450))]);
       if (deepLinkSlug) {
         if (isShareRoute) await fetchSharedHighlight(deepLinkSlug);
         else await fetchBySlug(deepLinkSlug);
@@ -205,6 +282,7 @@
     function onClickTrack(e) {
       const el = e.target.closest('button, a, [data-track]');
       if (!el) return;
+      if (guest) return;
       track(el.dataset.track || el.ariaLabel || el.textContent?.trim().slice(0, 50) || 'unknown');
     }
     document.addEventListener('click', onClickTrack);
@@ -248,7 +326,12 @@
     const shareUrl = (hl.uuid || hl.matchSlug)
       ? window.location.origin + '/highlights/' + (hl.uuid || hl.matchSlug) + '/share'
       : hl.videoUrl || window.location.href;
-    navigator.share({ url: shareUrl }).catch(() => {});
+    if (navigator.share) navigator.share({ url: shareUrl }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).then(() => {
+      copied = true;
+      setTimeout(() => copied = false, 1800);
+    }).catch(() => window.prompt('Copy link', shareUrl));
+    else window.prompt('Copy link', shareUrl);
   }
 
   function handleToggleStats(e) {
@@ -257,7 +340,7 @@
   }
 
   let statsCloseTimer = null;
-  $: shareLoginHref = deepLinkSlug ? `/auth/login?returnTo=${encodeURIComponent('/highlights/' + deepLinkSlug)}` : '/auth/login';
+
 
   function togglePanel(highlight, mode, cardIndex) {
     // If we're in the middle of a close animation, cancel it and switch mode
@@ -422,6 +505,7 @@
       <div class="error-screen">
         <p class="error-text">No recent highlights{selectedLeagues.length ? ' in your selected leagues' : ''}. Check back after the next matches.</p>
         <button class="retry-btn" on:click={() => { feedExhausted = false; error = false; isLoading = true; fetchBatch(); }}>Refresh</button>
+        {#if selectedLeagues.length && !widen}<button class="retry-btn" on:click={() => restart(true)}>Show all leagues</button>{/if}
         <button class="retry-btn" on:click={() => settingsOpen = true}>Settings</button>
       </div>
     </div>
@@ -429,8 +513,9 @@
     <div class="feed" role="main">
       <div class="error-screen">
         <div class="error-icon" aria-hidden="true">&#128542;</div>
-        <p class="error-text">Couldn't load highlights. Check your connection and try again.</p>
-        <button class="retry-btn" on:click={() => { error = false; isLoading = true; fillBuffer().then(() => { if (highlights.length === 0) { isLoading = false; error = true; } }); }}>Retry</button>
+        <p class="error-text">{missingShare ? 'This clip is no longer available.' : 'Couldn’t load highlights. Try again.'}</p>
+        <button class="retry-btn" on:click={retryInitial}>Retry</button>
+        {#if isShareRoute}<a class="retry-btn" href="/">Watch other plays</a>{/if}
       </div>
     </div>
   {:else}
@@ -439,6 +524,8 @@
       {isMuted}
       {isDeveloper}
       {freshMode}
+      {guest}
+      on:engagement={engagement}
       isShareMode={isShareRoute}
       statsOpen={statsOpen}
       statsActiveCardIdx={statsActiveCardIdx}
@@ -458,17 +545,36 @@
   {/if}
 
   {#if isShareRoute && highlights.length > 0}
-    <a class="share-cta" class:visible={shareCtaVisible} href={shareLoginHref}>
-      log in to <span class="share-cta-brand">topbin</span> &rarr;
+    <a class="share-cta" class:visible={shareCtaVisible} href="/">
+      Watch more on <span class="share-cta-brand">topbin</span> &rarr;
     </a>
+  {/if}
+
+  {#if copied}<div class="feed-notice" role="status">Link copied</div>
+  {:else if !isShareRoute && !settingsOpen && !statsOpen && highlights.length && currentIndex === highlights.length - 1 && (feedExhausted || nextFailed)}
+    <div class="feed-notice" role="status">
+      {#if nextFailed}
+        Couldn’t load more
+        <button disabled={fetching} on:click={fetchBatch}>Retry</button>
+      {:else}
+        You’re caught up
+        <button on:click={() => restart(widen)}>Replay</button>
+        {#if selectedLeagues.length && !widen}<button on:click={() => restart(true)}>All leagues</button>{/if}
+      {/if}
+    </div>
   {/if}
 
   <!-- Settings Modal -->
   <SettingsPage
     isOpen={settingsOpen}
+    {guest}
+    {follows}
+    suggestions={currentHighlightObj ? topics(currentHighlightObj) : []}
+    on:follow={toggleFollow}
+    on:resetTaste={resetTaste}
     {selectedLeagues}
     on:close={closeSettings}
-    on:historyCleared={() => { closeSettings(); highlights = []; currentIndex = 0; feedExhausted = false; fillBuffer(); }}
+    on:historyCleared={() => { closeSettings(); resetTaste(); restart(); }}
   />
 
   <!-- Narrative Overlay -->
@@ -488,6 +594,14 @@
 {/if}
 
 <style>
+  .feed-notice {
+    position: fixed; top: calc(env(safe-area-inset-top) + 65px); left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: 95vw;
+    background: #10111fee; border: 1px solid #ffffff30; border-radius: 24px; padding: 5px 10px; z-index: 29;
+    font-size: 13px; font-weight: 600; color: white;
+  }
+  .feed-notice button { background: #34364f; color: white; border: 0; border-radius: 20px; padding: 12px; }
+
   .app-title-link {
     transition: opacity 0.3s ease, transform 0.3s ease;
   }

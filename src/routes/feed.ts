@@ -32,6 +32,7 @@ async function fetchHighlightBySlug(db: D1Database, matchSlug: string, authedUse
 
   if (!row) return null;
   const h = toCamel(row);
+  delete h.rawJson;
   const stats = h.matchKey ? await fetchMatchStats(db, h.matchKey as string) : null;
   attachMatch(h, stats);
 
@@ -52,21 +53,29 @@ async function fetchHighlightBySlug(db: D1Database, matchSlug: string, authedUse
 // GET /batch — returns a batch of unwatched highlights
 feed.get('/batch', async (c) => {
   const authedUserId = c.get('authedUserId');
-  if (!authedUserId || !c.env.DB) return c.json({ error: 'Unauthorized' }, 401);
+  if (!c.env.DB) return c.json({ error: 'Unavailable' }, 503);
+  if (!authedUserId && c.req.query('format') === 'recaps') return c.json({ error: 'Unauthorized' }, 401);
 
   // Fresh mode: developers can preview the feed as a new user (no interactions)
   let fresh = false;
-  if (c.req.query('fresh') === '1') {
+  if (authedUserId && c.req.query('fresh') === '1') {
     const user = await c.env.DB.prepare('SELECT developer FROM users WHERE id = ?').bind(authedUserId).first<{ developer: number }>();
     fresh = !!user?.developer;
   }
 
   // A cached random batch can repeat the whole previous page during prefetch.
-  const user = await c.env.DB.prepare('SELECT leagues FROM users WHERE id = ?').bind(authedUserId).first<{ leagues: string | null }>();
+  const user = authedUserId ? await c.env.DB.prepare('SELECT leagues FROM users WHERE id = ?').bind(authedUserId).first<{ leagues: string | null }>() : null;
   const leagues = user?.leagues?.split(',').filter(Boolean) ?? [];
-  const queue = new HighlightQueue(c.env.DB, authedUserId, fresh, leagues, c.req.raw.cf?.country as string | undefined);
-  const exclude = (c.req.query('exclude') ?? '').split(',').filter(id => id && id.length <= 100).slice(-120);
-  const result = c.req.query('format') === 'recaps' ? await queue.pop() : await queue.popPlays(exclude);
+  const queue = new HighlightQueue(c.env.DB, authedUserId ?? 0, !authedUserId || fresh, c.req.query('widen') === '1' ? [] : leagues, c.req.raw.cf?.country as string | undefined);
+  const exclude = (c.req.query('exclude') ?? '').split(',').filter(id => id && id.length <= 100).slice(-300);
+  const signals = new Map<string, number>();
+  try {
+    const pairs = JSON.parse((c.req.query('taste') || '[]').slice(0, 3000));
+    if (Array.isArray(pairs)) for (const pair of pairs.slice(0, 48)) {
+      if (Array.isArray(pair) && typeof pair[0] === 'string' && pair[0].length <= 80 && Number.isFinite(pair[1])) signals.set(pair[0], pair[1]);
+    }
+  } catch { /* Ignore invalid client hints. */ }
+  const result = c.req.query('format') === 'recaps' ? await queue.pop() : await queue.popPlays(exclude, signals, c.req.query('replay') === '1');
   const clips = result?.highlights ?? [];
   const log = logger.info('feed:batch', {
     bucket: result?.bucket ?? 'empty',
@@ -78,8 +87,7 @@ feed.get('/batch', async (c) => {
   if (log) c.executionCtx.waitUntil(log);
   c.header('Cache-Control', 'private, no-store');
   c.header('x-cache', fresh ? 'FRESH' : 'BYPASS');
-  if (!result) return c.json({ highlights: [] });
-  return c.json(result);
+  return c.json({ ...(result ?? { highlights: [] }), guest: !authedUserId });
 });
 
 // GET /next — legacy single-highlight endpoint
@@ -100,7 +108,7 @@ feed.get('/by-slug/:slug', async (c) => {
   const matchSlug = c.req.param('slug');
   if (!matchSlug) return c.json({ error: 'Missing slug' }, 400);
   const highlight = await fetchHighlightBySlug(c.env.DB, matchSlug, authedUserId);
-  if (!highlight) return c.json({ error: 'Not found' }, 404);
+  if (!highlight || (!authedUserId && highlight.contentType !== 'play')) return c.json({ error: 'Not found' }, 404);
   return c.json({ highlight });
 });
 

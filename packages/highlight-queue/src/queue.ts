@@ -1,3 +1,4 @@
+import { rankPlays } from './plays.js';
 import { toCamel, attachMatch, fetchMatchStatsBatch } from './helpers.js';
 
 export interface PopResult {
@@ -68,7 +69,7 @@ export class HighlightQueue {
   }
 
   /** Swipe feed. Only short, direct match footage promoted by the collector or reviewed backfill. */
-  async popPlays(exclude: string[] = []): Promise<PopResult | null> {
+  async popPlays(exclude: string[] = [], signals = new Map<string, number>(), continueReplay = false): Promise<PopResult | null> {
     const league = this.leagueFilter();
     const params = [this.fresh ? null : this.userId, JSON.stringify(exclude), ...(league?.params ?? [])];
     const sql = `
@@ -76,7 +77,7 @@ export class HighlightQueue {
         m.matchday, m.status AS match_status, m.home_score AS final_home, m.away_score AS final_away,
         s.narrative AS story_narrative, s.key_moments AS story_key_moments,
         s.player_highlights AS story_player_highlights, COALESCE(ui.liked,0) AS liked,
-        COALESCE(ui.watched,0) AS previously_seen, 0 AS watched, 0 AS disliked
+        COALESCE(ui.watched_count,0) AS watch_count, COALESCE(ui.watched,0) AS previously_seen, 0 AS watched, 0 AS disliked
       FROM highlights h
       JOIN matches m ON m.match_key = h.match_key
       LEFT JOIN stories s ON s.match_key = m.match_key
@@ -99,8 +100,8 @@ export class HighlightQueue {
     const { results } = await this.db.prepare(sql).bind(...params).all();
     // Only recycle on a new visit. Never refill a swipe session with watched cards.
     const replay = results[0]?.previously_seen === 1;
-    if (replay && exclude.length) return null;
-    const pool = results.filter(row => Boolean(row.previously_seen) === replay);
+    if (replay && exclude.length && !continueReplay) return null;
+    const pool = rankPlays(results.filter(row => Boolean(row.previously_seen) === replay), signals);
     const selected: Record<string, unknown>[] = [];
     const seen = new Set<unknown>();
     const videos = new Set<unknown>();

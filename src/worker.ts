@@ -84,6 +84,10 @@ app.use('*', async (c, next) => {
     authedEmail = await verifySessionToken(c.env.SESSION_SECRET ?? '', rawToken);
   }
 
+  if (!authedEmail && c.req.method === 'GET' && url.pathname === '/api/me') {
+    return c.json({ guest: true }, 200, { 'Cache-Control': 'private, no-store' });
+  }
+
   if (isPublicSharePath(url.pathname) && authedEmail) {
     const shareMatch = url.pathname.match(/^\/highlights\/([^/]+)\/share\/?$/);
     if (shareMatch?.[1]) {
