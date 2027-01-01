@@ -200,6 +200,10 @@
   <!-- Video player -->
   <VideoPlayer
     url={highlight.videoUrl}
+    lowUrl={highlight.lowUrl}
+    originalUrl={highlight.originalUrl}
+    trackEngagement={isPlay}
+    on:engagement={e => dispatch('engagement', { highlight, ...e.detail })}
     embed={highlight.videoEmbed}
     embedFallback={highlight.videoEmbedFallback || ''}
     highlightId={highlight.id}
