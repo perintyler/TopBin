@@ -67,6 +67,59 @@ export class HighlightQueue {
     return { clause: `COALESCE(NULLIF(h.league_code, 'null'), m.competition_code) IN (${placeholders})`, params: [...this.leagues] };
   }
 
+  /** Swipe feed. Only short, direct match footage promoted by the collector or reviewed backfill. */
+  async popPlays(exclude: string[] = []): Promise<PopResult | null> {
+    const league = this.leagueFilter();
+    const params = [this.fresh ? null : this.userId, JSON.stringify(exclude), ...(league?.params ?? [])];
+    const sql = `
+      SELECT h.*, m.utc_date AS match_date, m.events, m.competition, m.competition_code,
+        m.matchday, m.status AS match_status, m.home_score AS final_home, m.away_score AS final_away,
+        s.narrative AS story_narrative, s.key_moments AS story_key_moments,
+        s.player_highlights AS story_player_highlights, COALESCE(ui.liked,0) AS liked,
+        COALESCE(ui.watched,0) AS previously_seen, 0 AS watched, 0 AS disliked
+      FROM highlights h
+      JOIN matches m ON m.match_key = h.match_key
+      LEFT JOIN stories s ON s.match_key = m.match_key
+      LEFT JOIN user_interactions ui ON ui.highlight_id = h.id AND ui.user_id = ?
+      WHERE h.content_type = 'play' AND h.video_dead = 0
+        AND h.duration_seconds BETWEEN 8 AND 60
+        AND h.source IN ('twitter','espn') AND h.video_url LIKE 'https://%'
+        AND (h.video_url LIKE '%.mp4%' OR h.video_url LIKE '%.m3u8%')
+        AND m.status IN ('FINISHED','LIVE','IN_PLAY','PAUSED')
+        AND julianday('now') - julianday(m.utc_date) BETWEEN 0 AND 30
+        AND COALESCE(ui.disliked,0) = 0
+        AND h.id NOT IN (SELECT value FROM json_each(?))
+        ${league ? 'AND ' + league.clause : ''}
+      ORDER BY previously_seen, COALESCE(ui.watched_count,0),
+        CAST((julianday('now') - julianday(m.utc_date)) / 3 AS INTEGER),
+        CASE WHEN h.video_url LIKE '%x1920/%' OR h.video_url LIKE '%x1350/%'
+          OR h.video_url LIKE '%x1280/%' OR h.video_url LIKE '%x900/%' THEN 0 ELSE 1 END,
+        CASE WHEN h.duration_seconds BETWEEN 12 AND 40 THEN 0 ELSE 1 END, RANDOM()
+      LIMIT 160`;
+    const { results } = await this.db.prepare(sql).bind(...params).all();
+    // Only recycle on a new visit. Never refill a swipe session with watched cards.
+    const replay = results[0]?.previously_seen === 1;
+    if (replay && exclude.length) return null;
+    const pool = results.filter(row => Boolean(row.previously_seen) === replay);
+    const selected: Record<string, unknown>[] = [];
+    const seen = new Set<unknown>();
+    const videos = new Set<unknown>();
+    for (const row of pool) {
+      if (seen.has(row.match_key) || videos.has(row.video_url)) continue;
+      seen.add(row.match_key);
+      videos.add(row.video_url);
+      row.home_score = row.final_home ?? row.home_score;
+      row.away_score = row.final_away ?? row.away_score;
+      delete row.final_home;
+      delete row.final_away;
+      delete row.previously_seen;
+      selected.push(row);
+      if (selected.length === HighlightQueue.BATCH_SIZE) break;
+    }
+    if (!selected.length) return null;
+    return { highlights: await this.hydrateWithStats(selected), bucket: replay ? 'plays-replay' : 'plays' };
+  }
+
   async pop(): Promise<PopResult | null> {
     const unseen = await this.selectBatch(false);
     if (unseen || this.fresh) return unseen;

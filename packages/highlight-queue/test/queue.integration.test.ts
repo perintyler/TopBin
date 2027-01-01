@@ -962,3 +962,29 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     }
   });
 });
+
+describe('short play feed', () => {
+  it('isolates reviewed direct clips, rotates fixtures, and excludes queued and disliked clips', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const id of ['a','b','c','long','promo','dead','dislike']) {
+      seedHighlight(db, { id, source: 'twitter', matchKey: id === 'b' ? 'PL:a' : 'PL:' + id, withStory: false });
+    }
+    db.run("UPDATE highlights SET video_url='https://video.twimg.com/' || id || '.mp4', duration_seconds=21, content_type='play'");
+    db.run("UPDATE highlights SET duration_seconds=61 WHERE id='long'");
+    db.run("UPDATE highlights SET content_type='highlight' WHERE id='promo'");
+    db.run("UPDATE highlights SET video_dead=1 WHERE id='dead'");
+    markDisliked(db, 1, 'dislike');
+    const queue = new HighlightQueue(makeD1(db), 1, false, ['PL']);
+    const first = await queue.popPlays();
+    expect(first?.highlights.map(h => h.matchKey).sort()).toEqual(['PL:a','PL:c']);
+    const ids = first!.highlights.map(h => String(h.id));
+    const next = await queue.popPlays(ids);
+    expect(next?.highlights).toHaveLength(1);
+    expect(ids).not.toContain(next!.highlights[0].id);
+    for (const id of ['a','b','c']) markWatched(db, 1, id);
+    expect(await queue.popPlays(ids)).toBeNull();
+    expect((await queue.popPlays())?.bucket).toBe('plays-replay');
+    expect(await new HighlightQueue(makeD1(db), 1, false, ['SA']).popPlays()).toBeNull();
+  });
+});

@@ -91,13 +91,22 @@
     return u && /\.m3u8(\?|$)/i.test(u);
   }
 
-async function attachHls(video, src) {
+  let hlsAttachGen = 0;
+  let attachedHlsSrc = '';
+  let userPaused = false;
+  let mediaError = false;
+
+  async function attachHls(video, src) {
     detachHls();
     if (!isHlsUrl(src)) return;
+    const gen = ++hlsAttachGen;
+    attachedHlsSrc = src;
+    mediaError = false;
     const HlsLib = await loadHlsLib();
+    if (gen !== hlsAttachGen || !isActive || !video) return;
     if (HlsLib && HlsLib.isSupported()) {
-      // Desktop path (Chrome, Firefox): HLS.js via Media Source Extensions.
-      // video.src stays empty until MSE is ready — autoplay fires on MANIFEST_PARSED.
+      let networkRetries = 0;
+      let mediaRecovered = false;
       hlsInstance = new HlsLib({
         startLevel: -1,
         maxBufferLength: 15,
@@ -109,11 +118,23 @@ async function attachHls(video, src) {
       hlsInstance.loadSource(src);
       hlsInstance.attachMedia(video);
       hlsInstance.on(HlsLib.Events.MANIFEST_PARSED, () => tryAutoplay(video));
+      hlsInstance.on(HlsLib.Events.ERROR, (_ev, data) => {
+        if (!data?.fatal || !hlsInstance) return;
+        if (data.type === HlsLib.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+          networkRetries++;
+          hlsInstance.startLoad();
+        } else if (data.type === HlsLib.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+          mediaRecovered = true;
+          hlsInstance.recoverMediaError();
+        } else {
+          detachHls();
+          mediaError = true;
+          isBuffering = false;
+        }
+      });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      // iOS Safari native HLS: set src and call play() immediately.
-      // iOS queues the play request and fulfills it once data arrives.
-      // Waiting for canplay loses the scroll gesture context and blocks autoplay.
       video.src = src;
+      video.loop = true;
       video.muted = true;
       video.load();
       const p = video.play();
@@ -122,6 +143,8 @@ async function attachHls(video, src) {
   }
 
   function detachHls() {
+    hlsAttachGen++;
+    attachedHlsSrc = '';
     if (hlsInstance) {
       hlsInstance.destroy();
       hlsInstance = null;
@@ -260,18 +283,18 @@ async function attachHls(video, src) {
     }
   }
 
-  // Trigger ScoreBat resolution when a ScoreBat embed is the primary embed
-  $: if ((isScorebatPrimaryEmbed && (isActive || shouldPreload)) && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving) {
+  // Trigger ScoreBat resolution when a ScoreBat embed is the primary embed (guarded by !resolutionFailed)
+  $: if ((isScorebatPrimaryEmbed && (isActive || shouldPreload)) && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving && !resolutionFailed) {
     resolveScorebat(scorebatEmbedId);
   }
 
   // Trigger ScoreBat match page resolution when URL is a match page with no embed
-  $: if (isScorebatMatchPage && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving) {
+  $: if (isScorebatMatchPage && (isActive || shouldPreload) && !resolvedScorebatEmbed && !resolvedScorebatUrl && !scorebatResolving && !resolutionFailed) {
     resolveScorebatMatch(url);
   }
 
   // Trigger Streamain resolution when URL changes
-  $: if ((isActive || shouldPreload) && isStreamainUrl(activeUrl) && !resolvedStreamainUrl && !streamainResolving) {
+  $: if ((isActive || shouldPreload) && isStreamainUrl(activeUrl) && !resolvedStreamainUrl && !streamainResolving && !resolutionFailed) {
     resolveStreamain(activeUrl);
   }
 
@@ -398,7 +421,6 @@ async function attachHls(video, src) {
   function onVideoPlay() {
     isPaused = false;
     isBuffering = false;
-    dispatch('playing');
     startProgress();
   }
 
@@ -415,7 +437,11 @@ async function attachHls(video, src) {
 
   function onVideoError() {
     isBuffering = false;
-    // video unavailable — handled by showing error in the video div
+    mediaError = true;
+    // If direct MP4 proxy failed (e.g. expired twimg URL) and an embed exists, fall back cleanly
+    if (embed && !fallbackActive) {
+      fallbackActive = true;
+    }
   }
 
   function onVideoLoadStart() {
@@ -428,6 +454,7 @@ async function attachHls(video, src) {
   }
 
   function onVideoPlaying() {
+    if (isActive) dispatch('playing');
     isBuffering = false;
   }
 
@@ -439,7 +466,7 @@ async function attachHls(video, src) {
   // dynamically inserts the element), force muted play. Called from on:canplay
   // (native src / iOS HLS) and MANIFEST_PARSED (HLS.js desktop).
   function tryAutoplay(video) {
-    if (!video || !isActive || !video.paused) return;
+    if (!video || !isActive || userPaused || !video.paused) return;
     video.muted = true;
     const p = video.play();
     if (p && p.then) {
@@ -466,8 +493,10 @@ async function attachHls(video, src) {
     if (!videoEl) return;
     triggerTapFlash();
     if (videoEl.paused) {
+      userPaused = false;
       videoEl.play();
     } else {
+      userPaused = true;
       videoEl.pause();
     }
   }
@@ -479,11 +508,13 @@ async function attachHls(video, src) {
     videoEl.currentTime = pct * videoEl.duration;
   }
 
-  // When isActive goes false, stop progress animation
+  // When isActive goes false, stop progress animation and reset per-activation flags
   $: if (!isActive) {
     stopProgress();
     progressPct = 0;
     isPaused = true;
+    userPaused = false;
+    mediaError = false;
     isBuffering = false;
     if (videoEl) {
       videoEl.pause();
@@ -491,15 +522,13 @@ async function attachHls(video, src) {
     detachHls();
   }
 
-  // Attach HLS.js after DOM updates when video element is bound.
+  // Attach HLS only when videoSrc changes (fixes iOS Safari 15fps infinite restart loop),
+  // and kick direct MP4 autoplay ONLY if the user has not explicitly paused.
   afterUpdate(() => {
-    if (isActive && videoEl && videoSrc && isHlsUrl(videoSrc) && !hlsInstance) {
+    if (isActive && videoEl && videoSrc && isHlsUrl(videoSrc) && attachedHlsSrc !== videoSrc && !mediaError) {
       attachHls(videoEl, videoSrc);
     }
-    // For non-HLS direct videos, canplay won't re-fire after a pause caused by
-    // swiping away and back. Kick autoplay whenever isActive is true and the
-    // video is paused (covers the swipe-back case on mobile).
-    if (isActive && videoEl && isDirect && !isHlsUrl(videoSrc) && videoEl.paused) {
+    if (isActive && videoEl && isDirect && !isHlsUrl(videoSrc) && videoEl.paused && !userPaused && !mediaError) {
       tryAutoplay(videoEl);
     }
   });
@@ -613,7 +642,7 @@ async function attachHls(video, src) {
       </div>
     </div>
   {/if}
-  {#if isActive}
+  {#if isActive || (shouldPreload && isDirect && nativeVideoSrc)}
     {#if showExternalYoutubeFallback}
       <a class="external-video-link" href={youtubeWatchUrl} target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -644,9 +673,9 @@ async function attachHls(video, src) {
       <video
         bind:this={videoEl}
         src={nativeVideoSrc}
-        autoplay={!!nativeVideoSrc}
+        autoplay={isActive && !!nativeVideoSrc}
         loop={!!nativeVideoSrc}
-        preload="auto"
+        preload={isActive ? "auto" : "metadata"}
         muted={isMuted}
         playsinline
         webkit-playsinline="true"
@@ -691,18 +720,6 @@ async function attachHls(video, src) {
         <span>Watch on {new URL(activeUrl).hostname.replace('www.', '')}</span>
       </a>
     {/if}
-  {:else if shouldPreload && isDirect && activeUrl}
-    <!-- Preload: buffer video ahead of time but don't play -->
-    <!-- svelte-ignore a11y-media-has-caption -->
-    <video
-      src={nativeVideoSrc}
-      preload="auto"
-      muted
-      playsinline
-      webkit-playsinline="true"
-      referrerpolicy="no-referrer"
-      style="opacity:0;pointer-events:none;"
-    ></video>
   {/if}
 </div>
 

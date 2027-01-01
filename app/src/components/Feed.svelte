@@ -22,7 +22,7 @@
   let observedCount = 0;
   let autoplayDelay = null; // setTimeout id (desktop) or rAF id (mobile)
   let autoplayDelayIsMobile = false;
-  let hasAutoplayedFirstCard = false;
+  let pendingIndex = null;
   let currentIndex = 0;
   let wheelCooldown = false;
 
@@ -31,6 +31,7 @@
     if (autoplayDelayIsMobile) cancelAnimationFrame(autoplayDelay);
     else clearTimeout(autoplayDelay);
     autoplayDelay = null;
+    pendingIndex = null;
   }
 
   // Track active videos and play overlays per card index
@@ -53,7 +54,7 @@
 
   function isYoutubeUrl(url) {
     if (!url) return false;
-    return /youtube\.com\/(?:watch|live)\//i.test(url);
+    return /youtube\.com\/(?:watch\?.*v=|live\/|shorts\/)|youtu\.be\//i.test(url);
   }
 
   function canAutoplay(h) {
@@ -83,7 +84,7 @@
       dispatch('ambientPause', { paused: true });
 
       // Mark watched
-      markWatched(highlight);
+      if (highlight.contentType !== 'play') markWatched(highlight);
     }
   }
 
@@ -96,7 +97,8 @@
     playOverlayVisible = { ...playOverlayVisible, [index]: false };
   }
 
-  function handleVideoPlaying() {
+  function handleVideoPlaying(h) {
+    if (h.contentType === 'play') markWatched(h);
     dispatch('ambientPause', { paused: true });
   }
 
@@ -189,27 +191,6 @@
     setupAutoplayObserver();
     window.addEventListener('keydown', handleKeydown);
 
-    // Auto-start first card
-    if (!hasAutoplayedFirstCard && highlights.length > 0) {
-      hasAutoplayedFirstCard = true;
-      const firstH = highlights[0];
-      const shouldPlay = deepLinkSlug ? isPlayable(firstH) : canAutoplay(firstH);
-      if (firstH && shouldPlay) {
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            if (activeVideoIdx === null) {
-              activeVideoIdx = 0;
-        
-              dispatch('ambientPause', { paused: true });
-              markWatched(firstH);
-            }
-          }, 400);
-        });
-      } else if (firstH && isPlayable(firstH)) {
-        playOverlayVisible = { ...playOverlayVisible, [0]: true };
-      }
-    }
-
     return () => {
       if (autoplayObserver) autoplayObserver.disconnect();
       window.removeEventListener('keydown', handleKeydown);
@@ -242,7 +223,7 @@
         const h = highlights[idx];
         if (!h) return;
 
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= intersectThreshold) {
           currentIndex = idx;
 
           dispatch('cardVisible', { index: idx, highlight: h });
@@ -250,6 +231,7 @@
           const shouldAutoplay = canAutoplay(h);
           if (shouldAutoplay) {
             cancelAutoplayDelay();
+            pendingIndex = idx;
             // On mobile: activate via rAF to stay within the scroll gesture context.
             // setTimeout breaks iOS Safari's autoplay permission chain.
             // On desktop: small delay to avoid activating on fast scroll-past.
@@ -261,7 +243,7 @@
                   if (activeVideoIdx !== null) handleStopVideo(activeVideoIdx);
                   activeVideoIdx = idx;
                   dispatch('ambientPause', { paused: true });
-                  markWatched(h);
+                  if (h.contentType !== 'play') markWatched(h);
                 }
               });
             } else {
@@ -272,9 +254,9 @@
                   if (activeVideoIdx !== null) handleStopVideo(activeVideoIdx);
                   activeVideoIdx = idx;
                   dispatch('ambientPause', { paused: true });
-                  markWatched(h);
+                  if (h.contentType !== 'play') markWatched(h);
                 }
-              }, 400);
+              }, 90);
             }
           } else if (isPlayable(h)) {
             playOverlayVisible = { ...playOverlayVisible, [idx]: true };
@@ -282,7 +264,7 @@
 
         } else {
           // Card left view — cancel any pending autoplay for this card first
-          cancelAutoplayDelay();
+          if (pendingIndex === idx) cancelAutoplayDelay();
           if (activeVideoIdx === idx) {
             handleStopVideo(idx);
           }
@@ -345,7 +327,7 @@
         {highlight}
         index={idx}
         isActive={activeVideoIdx === idx}
-        shouldPreload={activeVideoIdx !== null && Math.abs(idx - activeVideoIdx) <= 1 && idx !== activeVideoIdx}
+        shouldPreload={activeVideoIdx !== null && idx === activeVideoIdx + 1}
         {isMuted}
         {isDeveloper}
         {isShareMode}
@@ -363,7 +345,7 @@
         on:dislike={handleCardDislike}
         on:muteToggle={handleMuteToggle}
         on:forcemute
-        on:videoPlaying={handleVideoPlaying}
+        on:videoPlaying={() => handleVideoPlaying(highlight)}
       />
     {/each}
   </div>

@@ -903,3 +903,20 @@ html, body {
     .card-teams { font-size: 0.9rem; }
     .card-content { right: 80px; padding-left: 32px; }
 }
+
+/* Keep the entire pitch in view. Extend the poster into the margins of wider clips. */
+.play-card .card-bg img { transform: scale(1.18); filter: blur(30px) brightness(.42); }
+.play-card .card-video, .play-card .card-video video { background: transparent; }
+.play-card .card-gradient-bottom {
+    z-index: 2;
+    height: 34%;
+    background: linear-gradient(transparent, rgba(4,6,10,.8) 75%);
+}
+.play-card .card-content { padding: 0 12px calc(78px + var(--safe-bottom)) 18px; }
+.play-card.share-mode .card-content { padding-bottom: calc(148px + var(--safe-bottom)); }
+.play-card .card-match-info { text-shadow: 0 1px 5px #000; }
+.play-byline { font-size: .85rem; font-weight: 750; margin-bottom: 6px; }
+.play-byline span, .play-date { font-weight: 500; color: #cbd5e1; font-size: .74rem; }
+.play-caption { font-size: 1.05rem; line-height: 1.28; font-weight: 650; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.play-fixture { font-size: .85rem; margin: 9px 0 4px; }
+.play-fixture strong { margin: 0 3px; white-space: nowrap; }

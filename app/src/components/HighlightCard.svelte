@@ -42,6 +42,8 @@
     return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url) || /v\.redd\.it\//i.test(url);
   }
 
+  $: isPlay = highlight.contentType === 'play';
+  $: caption = (highlight.title || '').replace(/https?:\/\/\S+|#\w+/g, '').replace(/\s+\|\s*$/, '').trim();
   $: hasVideo = highlight.videoEmbed || highlight.videoUrl;
   $: score = highlight.homeScore != null && highlight.awayScore != null
     ? `${highlight.homeScore} – ${highlight.awayScore}` : null;
@@ -152,6 +154,7 @@
 
 <div
   class="card"
+  class:play-card={isPlay}
   class:share-mode={isShareMode}
   data-idx={index}
   data-id={highlight.id}
@@ -215,6 +218,12 @@
     <div class="card-match-info"
       aria-label={score ? `Score: ${highlight.homeTeam} ${highlight.homeScore}, ${highlight.awayTeam} ${highlight.awayScore}` : undefined}
     >
+      {#if isPlay}
+        <div class="play-byline">{highlight.sourceAccount ? '@' + highlight.sourceAccount : 'ESPN'} <span>· {highlight.durationSeconds}s</span></div>
+        <div class="play-caption">{caption}</div>
+        <div class="play-fixture">{highlight.homeTeam} <strong>{score ?? 'vs'}</strong> {highlight.awayTeam}</div>
+        <div class="play-date">{highlight.league} · {formatDate(highlight.matchDate).split(',')[0]}</div>
+      {:else}
       <div class="card-league">
         {highlight.league || ''}
       </div>
@@ -231,6 +240,7 @@
 
       <div class="card-meta">{formatDate(highlight.matchDate || highlight.publishedAt)}</div>
 
+      {/if}
     </div>
 
   </div>

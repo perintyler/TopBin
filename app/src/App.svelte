@@ -92,7 +92,10 @@
     if (fetching || feedExhausted) return;
     fetching = true;
     try {
-      const res = await fetch('/api/feed/batch' + (freshMode ? '?fresh=1' : ''));
+      const params = new URLSearchParams();
+      if (freshMode) params.set('fresh', '1');
+      if (highlights.length) params.set('exclude', highlights.slice(-120).map(h => h.id).join(','));
+      const res = await fetch('/api/feed/batch?' + params);
       if (res.status === 401) { window.location.href = '/auth/login'; return; }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
