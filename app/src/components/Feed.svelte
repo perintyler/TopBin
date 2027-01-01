@@ -1,5 +1,5 @@
 <script>
-  import { onMount, createEventDispatcher } from 'svelte';
+  import { setContext, onMount, createEventDispatcher } from 'svelte';
   import HighlightCard from './HighlightCard.svelte';
 
   export let highlights = [];
@@ -8,6 +8,7 @@
   export let statsActiveCardIdx = null;
   export let statsPanelMode = null;
   export let loadingStory = false;
+  export let suspended = false;
   export let storyOpen = false;
   export let isDeveloper = false;
   export let guest = true;
@@ -15,6 +16,12 @@
   export let isShareMode = false;
 
   const dispatch = createEventDispatcher();
+
+  // WebKit grants audible playback to an individual media element. Carry
+  // that permission through swipes, even after user activation expires.
+  if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium/.test(navigator.userAgent)) {
+    setContext('inlinePlayback', { video: document.createElement('video'), release: null });
+  }
 
   let feedEl;
   let currentIndex = 0;
@@ -173,7 +180,7 @@
     if (!feedEl) return;
     // Don't hijack when an input/textarea is focused or overlays are open
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    if (statsOpen || storyOpen) return;
+    if (statsOpen || suspended) return;
 
     let nextIdx;
     if (e.key === 'ArrowDown' || e.key === 'j') {
@@ -266,6 +273,8 @@
       <HighlightCard
         {highlight}
         index={idx}
+        nearby={Math.abs(idx - currentIndex) <= 2}
+        {suspended}
         isActive={activeVideoIdx === idx}
         shouldPreload={activeVideoIdx !== null && idx === activeVideoIdx + 1}
         {isMuted}

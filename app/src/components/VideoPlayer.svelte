@@ -1,5 +1,5 @@
 <script>
-  import { createEventDispatcher, onDestroy, afterUpdate } from 'svelte';
+  import { getContext, createEventDispatcher, onDestroy, afterUpdate } from 'svelte';
   import { loadHlsLib } from '$lib/video-adapters';
   import { noteStall, planPlayback, watchSession } from '$lib/playback';
 
@@ -10,6 +10,7 @@
   export let embed = '';
   export let embedFallback = '';
   export let highlightId = '';
+  export let suspended = false;
   export let isActive = false;
   export let shouldPreload = false;
   export let isMuted = true;
@@ -485,6 +486,7 @@
     visit?.stop(videoEl);
     cancelStall();
     isPaused = true;
+    isBuffering = false;
     stopProgress();
   }
 
@@ -518,20 +520,27 @@
   }
 
   function onVideoWaiting() {
-    if (!videoEl || !isActive || userPaused || document.hidden || videoEl.paused) return;
+    if (!videoEl || !isActive || userPaused || suspended || document.hidden || videoEl.paused) return;
     visit?.stop(videoEl);
     isBuffering = true;
-    if (stallTimer !== null || plan?.limited || !plan?.urls[quality + 1]) return;
+    if (stallTimer !== null) return;
+    const canDowngrade = !plan?.limited && !!plan?.urls[quality + 1];
     stallTimer = setTimeout(() => {
       stallTimer = null;
-      if (!videoEl || !isActive || userPaused || document.hidden || videoEl.readyState >= 3) return;
+      if (!videoEl || !isActive || userPaused || suspended || document.hidden || videoEl.readyState >= 3) return;
       noteStall();
-      switchRendition();
-    }, videoEl.currentTime ? 1600 : 2600);
+      if (canDowngrade && switchRendition()) return;
+      // A stalled connection can leave play() pending without an error event.
+      // Offer recovery even on the lowest rendition or in data saver mode.
+      videoEl.pause();
+      pendingPlay = null;
+      mediaError = true;
+      isBuffering = false;
+    }, canDowngrade ? (videoEl.currentTime ? 1600 : 2600) : 12000);
   }
 
   function onVideoPlaying() {
-    if (!isActive || userPaused || document.hidden) {
+    if (!isActive || userPaused || suspended || document.hidden) {
       videoEl?.pause();
       return;
     }
@@ -551,12 +560,14 @@
   }
 
   async function tryAutoplay(video) {
-    if (!video || video !== videoEl || !isActive || document.hidden || userPaused || mediaError ||
+    if (!video || video !== videoEl || !isActive || suspended || document.hidden || userPaused || mediaError ||
         !video.paused || pendingPlay === video) return;
     pendingPlay = video;
     video.muted = isMuted;
     try {
-      await video.play();
+      const started = video.play();
+      if (video.readyState < 3) onVideoWaiting();
+      await started;
     } catch (error) {
       // Rapid swiping aborts pending plays. Only a policy denial on the visible
       // player should change sound state for the rest of the feed.
@@ -571,6 +582,7 @@
           if (retry.name !== 'NotAllowedError' || video !== videoEl || !isActive) return;
         }
       }
+      cancelStall();
       userPaused = true;
       isPaused = true;
       isBuffering = false;
@@ -579,9 +591,61 @@
     }
   }
 
+  const inlinePlayback = getContext('inlinePlayback');
+
+  function mountPlayer(container, options) {
+    let release;
+    let shared;
+    function update({ src, active }) {
+      const reuse = !!(inlinePlayback && active && src && trackEngagement);
+      if (!videoEl || reuse !== shared) {
+        release?.();
+        shared = reuse;
+        if (shared) inlinePlayback.release?.();
+        const video = shared ? inlinePlayback.video : document.createElement('video');
+        videoEl = video;
+        video.playsInline = true;
+        video.setAttribute('referrerpolicy', 'no-referrer');
+        const events = {
+          loadedmetadata: restorePlayback, progress: restorePlayback,
+          seeking: () => visit?.seeking(video),
+          seeked: () => { if (!video.paused && video.readyState >= 3) visit?.play(video); },
+          play: onVideoPlay, pause: onVideoPause, ended: onVideoEnded,
+          error: onVideoError, click: onVideoClick, waiting: onVideoWaiting,
+          playing: onVideoPlaying,
+          canplay: () => { onVideoCanPlay(); tryAutoplay(video); },
+          stalled: () => { if (video.readyState < 3) onVideoWaiting(); },
+        };
+        for (const [name, fn] of Object.entries(events)) video.addEventListener(name, fn);
+        const visibility = followVisibility(video);
+        container.append(video);
+        release = () => {
+          if (videoEl !== video) return;
+          visit?.stop(video);
+          for (const [name, fn] of Object.entries(events)) video.removeEventListener(name, fn);
+          visibility.destroy();
+          video.remove();
+          videoEl = null;
+          pendingPlay = null;
+          if (shared) inlinePlayback.release = null;
+        };
+        if (shared) inlinePlayback.release = release;
+      }
+      videoEl.loop = !!src;
+      videoEl.preload = active ? 'auto' : 'metadata';
+      videoEl.muted = !active || isMuted;
+      if (src && videoEl.getAttribute('src') !== src) videoEl.src = src;
+    }
+    update(options);
+    return { update, destroy: () => release?.() };
+  }
+
+  // Closing a modal must respect an intentional pause on the underlying clip.
+  $: if (suspended && videoEl) videoEl.pause();
+
   function followVisibility(video) {
     function sync() {
-      if (document.hidden) {
+      if (suspended || document.hidden) {
         visit?.stop(video);
         cancelStall();
         video.pause();
@@ -655,9 +719,7 @@
     if (isActive && videoEl && videoSrc && isHlsUrl(videoSrc) && attachedHlsSrc !== videoSrc && !mediaError) {
       attachHls(videoEl, videoSrc);
     }
-    if (isActive && videoEl && isDirect && !isHlsUrl(videoSrc) && videoEl.paused && !userPaused && !mediaError) {
-      tryAutoplay(videoEl);
-    }
+    if (isActive && videoEl && isDirect && !isHlsUrl(videoSrc)) tryAutoplay(videoEl);
   });
 
   onDestroy(() => {
@@ -800,31 +862,7 @@
         </div>
       {/if}
     {:else if isDirect && activeUrl}
-      <!-- svelte-ignore a11y-media-has-caption -->
-      <video
-        bind:this={videoEl}
-        src={nativeVideoSrc}
-        use:followVisibility
-        loop={!!nativeVideoSrc}
-        preload={isActive ? "auto" : "metadata"}
-        muted={!isActive || isMuted}
-        playsinline
-        webkit-playsinline="true"
-        referrerpolicy="no-referrer"
-        on:loadedmetadata={restorePlayback}
-        on:progress={restorePlayback}
-        on:seeking={() => visit?.seeking(videoEl)}
-        on:seeked={() => { if (videoEl && !videoEl.paused && videoEl.readyState >= 3) visit?.play(videoEl); }}
-        on:play={onVideoPlay}
-        on:pause={onVideoPause}
-        on:ended={onVideoEnded}
-        on:error={onVideoError}
-        on:click={onVideoClick}
-        on:canplay={() => { onVideoCanPlay(); tryAutoplay(videoEl); }}
-        on:waiting={onVideoWaiting}
-        on:playing={onVideoPlaying}
-        on:stalled={() => { if (videoEl?.readyState < 3) onVideoWaiting(); }}
-      ></video>
+      <div use:mountPlayer={{ src: nativeVideoSrc, active: isActive }}></div>
       <!-- Buffering spinner -->
       {#if mediaError}
         <button class="video-retry" on:click={retryVideo}>Tap to retry</button>

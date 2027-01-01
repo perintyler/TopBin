@@ -922,3 +922,12 @@ html, body {
     .app-title-link { left: calc(4px + env(safe-area-inset-left)); }
     .play-card .card-gradient-bottom { height: 58%; }
 }
+
+/* On short landscape viewports the reaction rail would cover Settings. */
+@media (orientation: landscape) and (max-height: 305px) {
+    .play-card .card-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 46px);
+    }
+    .play-card .play-byline { display: none; }
+}

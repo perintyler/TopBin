@@ -532,6 +532,7 @@
       statsPanelMode={statsPanelMode}
       loadingStory={loadingNarrative}
       storyOpen={narrativeOpen}
+      suspended={settingsOpen || narrativeOpen}
       on:cardVisible={handleCardVisible}
       on:muteToggle={() => isMuted = !isMuted}
       on:forcemute={() => isMuted = true}

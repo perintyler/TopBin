@@ -4,6 +4,8 @@
 
   export let highlight;
   export let index;
+  export let nearby = true;
+  export let suspended = false;
   export let isActive = false;
   export let shouldPreload = false;
   export let isMuted = true;
@@ -43,7 +45,7 @@
   }
 
   $: isPlay = highlight.contentType === 'play';
-  $: caption = (highlight.title || '').replace(/https?:\/\/\S+|#\w+/g, '').replace(/\s+\|\s*$/, '').trim();
+  $: caption = (highlight.title || '').replace(/https?:\/\/\S+|#[\p{L}\p{M}\d_]+/gu, '').replace(/\s*\|\s*$/, '').trim();
   $: hasVideo = highlight.videoEmbed || highlight.videoUrl;
   $: score = highlight.homeScore != null && highlight.awayScore != null
     ? `${highlight.homeScore} – ${highlight.awayScore}` : null;
@@ -160,6 +162,8 @@
   data-id={highlight.id}
   style={highlight.homeTeam ? `--team-color: transparent` : ''}
 >
+  <!-- Preserve the scroll snap target while releasing distant images and controls. -->
+  {#if nearby}
   <!-- Background -->
   <div class="card-bg">
     {#if !imgError && highlight.thumbnailUrl}
@@ -209,6 +213,7 @@
     highlightId={highlight.id}
     {isActive}
     {shouldPreload}
+    {suspended}
     {isMuted}
     {index}
     on:play={onPlay}
@@ -224,7 +229,7 @@
     >
       {#if isPlay}
         <div class="play-byline">{highlight.sourceAccount ? '@' + highlight.sourceAccount : 'ESPN'} <span>· {highlight.durationSeconds}s{highlight.playType && highlight.playType !== 'Play' ? ' · ' + highlight.playType : ''}</span></div>
-        <div class="play-caption">{caption}</div>
+        <div class="play-caption" dir="auto">{caption}</div>
         <div class="play-fixture">{highlight.homeTeam} <strong>{score ?? 'vs'}</strong> {highlight.awayTeam}</div>
         <div class="play-date">{highlight.league} · {formatDate(highlight.matchDate).split(',')[0]}</div>
       {:else}
@@ -414,6 +419,7 @@
       <span class="action-label">{isMuted ? 'Muted' : 'Sound'}</span>
     </button>
   </div>
+  {/if}
 </div>
 
 <style>
