@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../env';
 import { HighlightQueue, toCamel, attachMatch, fetchMatchStats } from '@topbin/highlight-queue';
-import { getOrSet } from '../lib/cache';
+import { logger } from '@topbin/observability';
 
 const feed = new Hono<{ Bindings: Env; Variables: { authedUserId: number | null } }>();
 
@@ -61,25 +61,20 @@ feed.get('/batch', async (c) => {
     fresh = !!user?.developer;
   }
 
-  const fetchFeed = async () => {
-    const user = await c.env.DB!.prepare('SELECT leagues FROM users WHERE id = ?').bind(authedUserId).first<{ leagues: string | null }>();
-    const leagues = user?.leagues ? user.leagues.split(',').filter(Boolean) : [];
-    const queue = new HighlightQueue(c.env.DB!, authedUserId, fresh, leagues);
-    return await queue.pop();
-  };
-
-  // Skip cache in fresh mode
-  if (!fresh && c.env.CACHE) {
-    const cacheKey = `feed:${authedUserId}`;
-    const { data: result, hit } = await getOrSet(
-      c.env.CACHE, cacheKey, 300, fetchFeed, c.executionCtx
-    );
-    c.header('x-cache', hit ? 'HIT' : 'MISS');
-    if (!result) return c.json({ highlights: [] });
-    return c.json(result);
-  }
-
-  const result = await fetchFeed();
+  // A cached random batch can repeat the whole previous page during prefetch.
+  const user = await c.env.DB.prepare('SELECT leagues FROM users WHERE id = ?').bind(authedUserId).first<{ leagues: string | null }>();
+  const leagues = user?.leagues?.split(',').filter(Boolean) ?? [];
+  const result = await new HighlightQueue(c.env.DB, authedUserId, fresh, leagues).pop();
+  const clips = result?.highlights ?? [];
+  const log = logger.info('feed:batch', {
+    bucket: result?.bucket ?? 'empty',
+    count: clips.length,
+    withStory: clips.filter(h => h.story).length,
+    within72h: clips.filter(h => Date.parse(String(h.matchDate)) >= Date.now() - 72 * 3600000).length,
+    sources: [...new Set(clips.map(h => h.source))].join(','),
+  });
+  if (log) c.executionCtx.waitUntil(log);
+  c.header('Cache-Control', 'private, no-store');
   c.header('x-cache', fresh ? 'FRESH' : 'BYPASS');
   if (!result) return c.json({ highlights: [] });
   return c.json(result);

@@ -8,24 +8,42 @@ export interface PopResult {
 
 export class HighlightQueue {
   private static readonly BATCH_SIZE = 16;
-  private static readonly CANDIDATE_LIMIT = 40;
-  private static readonly DECAY_FACTOR = 8.0;
-  private static readonly SOURCE_BOOST_REDDIT = 1.5;
-  private static readonly SOURCE_BOOST_TWITTER = 1.5;
-  // Primary age window. If it yields no results, the query retries without a cutoff.
-  private static readonly AGE_CUTOFF_DAYS = 7;
-  private static readonly AGE_CUTOFF_FALLBACK_DAYS = 30;
+  private static readonly CANDIDATE_LIMIT = 96;
+  private static readonly MAX_AGE_DAYS = 14;
+  // Search results and official uploads share a source. Don't boost every Short.
+  private static readonly SOURCE_WEIGHT_SQL = `CASE h.source
+    WHEN 'espn' THEN 1.6
+    WHEN 'reddit' THEN 1.3
+    WHEN 'youtube' THEN 1.2
+    WHEN 'twitter' THEN 0.9
+    WHEN 'youtube-shorts' THEN 0.7
+    WHEN 'scorebat' THEN 0.6
+    ELSE 1.0
+  END`;
 
   private static readonly BASE_CLAUSES = [
-    "h.home_team != 'Unknown'",
-    "h.away_team != 'Unknown'",
-    "h.match_key IS NOT NULL",
-    "h.match_key != ''",
-    "(h.video_embed IS NOT NULL OR h.video_url IS NOT NULL)",
+    "lower(trim(h.home_team)) NOT IN ('', 'unknown')",
+    "lower(trim(h.away_team)) NOT IN ('', 'unknown')",
+    "trim(h.match_key) != ''",
+    "(length(trim(h.video_embed)) > 0 OR length(trim(h.video_url)) > 0)",
     "h.video_dead = 0",
-    "s.narrative IS NOT NULL",
+    "COALESCE(h.content_type, 'highlight') = 'highlight'",
+    "m.status IN ('FINISHED', 'IN_PLAY', 'PAUSED', 'LIVE')",
+    `julianday('now') - julianday(m.utc_date) BETWEEN 0 AND ${HighlightQueue.MAX_AGE_DAYS}`,
     "(h.duration_seconds IS NULL OR h.duration_seconds >= 3)",
-    "(h.source != 'youtube' OR h.duration_seconds IS NULL OR h.duration_seconds <= 600)",
+    "(h.source != 'youtube' OR h.duration_seconds IS NULL OR h.duration_seconds <= 900)",
+    "(h.source != 'youtube-shorts' OR h.duration_seconds IS NULL OR h.duration_seconds <= 180)",
+    "NOT (h.source = 'scorebat' AND COALESCE(h.video_url, '') LIKE '%scorebat.com/%-live-stream%' AND COALESCE(trim(h.video_embed), '') = '')",
+    // Open search also finds fan reactions and score-only graphics.
+    `(h.source NOT IN ('youtube', 'youtube-shorts') OR ${[
+      'highlight', 'goal', 'gol', 'save', 'assist', 'penalt', 'red card', 'free kick',
+      'resumen', 'resumo', 'moments', 'momentos', 'sintesi', 'résumé', 'zusammenfassung',
+      'parada', 'but de', 'tor des', 'all angles',
+    ].map(term => `lower(h.title) LIKE '%${term}%'`).join(' OR ')})`,
+    ...['simulation', 'gameplay', 'pes 2', 'ea fc', 'eafc', 'ps5', 'watchalong',
+      'watch along', 'live stream', 'press conference', 'preview', 'prediction',
+      'training session', 'post-match interview', 'throwback', 'on this day', 'podcast']
+      .map(term => `lower(coalesce(h.title, '')) NOT LIKE '%${term}%'`),
   ];
 
   constructor(private db: D1Database, private userId: number, private fresh = false, private leagues: string[] = []) {}
@@ -37,18 +55,10 @@ export class HighlightQueue {
     return { clause: `h.league_code IN (${placeholders})`, params: [...this.leagues] };
   }
 
-  /** Pop next batch of highlights using weighted-random time decay. */
   async pop(): Promise<PopResult | null> {
-    // Primary: unwatched highlights, weighted by recency
-    let result = await this.popWeighted();
-    // Second: unwatched highlights without stories (no match or no story)
-    if (!result) result = await this.popUnenriched();
-    // Last resort: least-watched (not disliked), for when everything's been seen
-    if (!result) {
-      result = await this.popLeastWatched();
-      if (result) result.reset = true;
-    }
-    return result;
+    const unseen = await this.selectBatch(false);
+    if (unseen || this.fresh) return unseen;
+    return this.selectBatch(true);
   }
 
   /** Pop a single highlight (for legacy endpoint). */
@@ -58,182 +68,90 @@ export class HighlightQueue {
     return { highlight: result.highlights[0], bucket: result.bucket };
   }
 
-  /** Unwatched + undisliked highlights, ordered by recency-weighted random with source boost. */
-  private async popWeighted(): Promise<PopResult | null> {
+  /** Stories are optional metadata. A story outage must never bury today's matches. */
+  private async selectBatch(replay: boolean): Promise<PopResult | null> {
     const clauses = [...HighlightQueue.BASE_CLAUSES];
-    // uiJoin ? comes first in SQL (FROM clause), so userId must be first in params.
-    const params: (string | number)[] = this.fresh ? [] : [this.userId];
-
+    const params: (string | number)[] = [];
+    if (!this.fresh) {
+      params.push(this.userId);
+      clauses.push('COALESCE(ui.disliked, 0) = 0');
+      clauses.push(`COALESCE(ui.watched, 0) = ${replay ? 1 : 0}`);
+    }
     const lf = this.leagueFilter();
     if (lf) { clauses.push(lf.clause); params.push(...lf.params); }
 
-    if (!this.fresh) {
-      // Exclude watched
-      clauses.push(`NOT EXISTS (
-        SELECT 1 FROM user_interactions
-        WHERE highlight_id = h.id AND user_id = ? AND watched = 1
-      )`);
-      params.push(this.userId);
-
-      // Exclude disliked
-      clauses.push(`NOT EXISTS (
-        SELECT 1 FROM user_interactions
-        WHERE highlight_id = h.id AND user_id = ? AND disliked = 1
-      )`);
-      params.push(this.userId);
-    }
-
-    // Time-decay weighted random with source boost:
-    //   score = RANDOM() * source_boost / (1 + days_old * DECAY_FACTOR)
-    // Linear decay at 8.0x: today ~1.0, 1d ~0.11, 3d ~0.04, 7d ~0.017
-    // Reddit/Twitter get 1.5x boost for community-curated quality.
-    const uiJoin = this.fresh
-      ? ''
-      : `LEFT JOIN user_interactions ui ON ui.highlight_id = h.id AND ui.user_id = ?`;
-
-    const buildQuery = (ageCutoff: number) => `
-      SELECT h.*, m.utc_date as match_date, m.events, m.competition, m.competition_code, m.matchday, m.status as match_status,
-        s.narrative as story_narrative, s.key_moments as story_key_moments, s.player_highlights as story_player_highlights,
-        0 as watched, 0 as liked, 0 as disliked
-      FROM highlights h
-      INNER JOIN matches m ON h.match_key = m.match_key
-      INNER JOIN stories s ON m.match_key = s.match_key
-      ${uiJoin}
-      WHERE ${clauses.join(' AND ')}
-        AND julianday('now') - julianday(m.utc_date) <= ${ageCutoff}
-      ORDER BY ABS(RANDOM())
-        * CASE h.source WHEN 'reddit' THEN ${HighlightQueue.SOURCE_BOOST_REDDIT} WHEN 'twitter' THEN ${HighlightQueue.SOURCE_BOOST_TWITTER} ELSE 1.0 END
-        / (1.0 + MAX(julianday('now') - julianday(m.utc_date), 0) * ${HighlightQueue.DECAY_FACTOR})
-      DESC
-      LIMIT ${HighlightQueue.CANDIDATE_LIMIT}`;
-
-    // Try primary 7-day window first; fall back to 30-day if empty
-    let { results } = await this.db.prepare(buildQuery(HighlightQueue.AGE_CUTOFF_DAYS)).bind(...params).all();
-    if (results.length === 0) {
-      ({ results } = await this.db.prepare(buildQuery(HighlightQueue.AGE_CUTOFF_FALLBACK_DAYS)).bind(...params).all());
-    }
-
-    if (results.length === 0) return null;
-    const diverse = this.applyDiversity(results);
-    return { highlights: await this.hydrateWithStats(diverse), bucket: 'weighted' };
-  }
-
-  /** Unwatched highlights without full enrichment (no story/match). Fallback before recycling. */
-  private async popUnenriched(): Promise<PopResult | null> {
-    const baseClauses = [
-      "h.home_team != 'Unknown'",
-      "h.away_team != 'Unknown'",
-      "(h.video_embed IS NOT NULL OR h.video_url IS NOT NULL)",
-      "h.video_dead = 0",
-      // Exclude anything already served by popWeighted (has story)
-      "(s.narrative IS NULL)",
-      "(h.duration_seconds IS NULL OR h.duration_seconds >= 3)",
-    ];
-    // uiJoin ? comes first in SQL (FROM clause), so userId must be first in params.
-    const params: (string | number)[] = this.fresh ? [] : [this.userId];
-
-    const lf = this.leagueFilter();
-    if (lf) { baseClauses.push(lf.clause); params.push(...lf.params); }
-
-    if (!this.fresh) {
-
-      // Exclude watched
-      baseClauses.push(`NOT EXISTS (
-        SELECT 1 FROM user_interactions
-        WHERE highlight_id = h.id AND user_id = ? AND watched = 1
-      )`);
-      params.push(this.userId);
-
-      // Exclude disliked
-      baseClauses.push(`NOT EXISTS (
-        SELECT 1 FROM user_interactions
-        WHERE highlight_id = h.id AND user_id = ? AND disliked = 1
-      )`);
-      params.push(this.userId);
-    }
-
-    const uiJoin = this.fresh
-      ? ''
-      : `LEFT JOIN user_interactions ui ON ui.highlight_id = h.id AND ui.user_id = ?`;
+    const age = "julianday('now') - julianday(m.utc_date)";
     const query = `
       SELECT h.*, m.utc_date as match_date, m.events, m.competition, m.competition_code, m.matchday, m.status as match_status,
-        NULL as story_narrative, NULL as story_key_moments, NULL as story_player_highlights,
-        0 as watched, 0 as liked, 0 as disliked
+        s.narrative as story_narrative, s.key_moments as story_key_moments, s.player_highlights as story_player_highlights,
+        0 as watched, ${this.fresh ? '0' : 'COALESCE(ui.liked, 0)'} as liked, 0 as disliked
       FROM highlights h
-      LEFT JOIN matches m ON h.match_key = m.match_key
+      INNER JOIN matches m ON h.match_key = m.match_key
       LEFT JOIN stories s ON m.match_key = s.match_key
-      ${uiJoin}
-      WHERE ${baseClauses.join(' AND ')}
-      AND julianday('now') - julianday(COALESCE(m.utc_date, h.published_at)) <= ${HighlightQueue.AGE_CUTOFF_FALLBACK_DAYS}
-      ORDER BY ABS(RANDOM())
-        * CASE h.source WHEN 'reddit' THEN ${HighlightQueue.SOURCE_BOOST_REDDIT} WHEN 'twitter' THEN ${HighlightQueue.SOURCE_BOOST_TWITTER} ELSE 1.0 END
-        / (1.0 + MAX(julianday('now') - julianday(COALESCE(m.utc_date, h.published_at)), 0) * ${HighlightQueue.DECAY_FACTOR})
-      DESC
+      ${this.fresh ? '' : 'LEFT JOIN user_interactions ui ON ui.highlight_id = h.id AND ui.user_id = ?'}
+      WHERE ${clauses.join(' AND ')}
+      ORDER BY ${replay ? 'COALESCE(ui.watched_count, 0) ASC,' : ''}
+        CASE WHEN ${age} <= 3 THEN 0 WHEN ${age} <= 7 THEN 1 ELSE 2 END,
+        ABS(RANDOM()) * ${HighlightQueue.SOURCE_WEIGHT_SQL} / (1.0 + (${age}) * 2.5) DESC
       LIMIT ${HighlightQueue.CANDIDATE_LIMIT}`;
 
     const { results } = await this.db.prepare(query).bind(...params).all();
-    if (results.length === 0) return null;
-    const diverse = this.applyDiversity(results);
-    return { highlights: await this.hydrateWithStats(diverse), bucket: 'unenriched' };
-  }
-
-  /** Least-watched fallback — everything seen, resurface least-watched content. */
-  private async popLeastWatched(): Promise<PopResult | null> {
-    // Fresh mode should never reach here, but if it does just return null
-    // (popWeighted with no exclusions will always have results)
-    if (this.fresh) return null;
-
-    const clauses = [...HighlightQueue.BASE_CLAUSES];
-    const params: (string | number)[] = [this.userId];
-
-    const lf = this.leagueFilter();
-    if (lf) { clauses.push(lf.clause); params.push(...lf.params); }
-
-    // Exclude disliked only
-    clauses.push(`NOT EXISTS (
-      SELECT 1 FROM user_interactions
-      WHERE highlight_id = h.id AND user_id = ? AND disliked = 1
-    )`);
-    params.push(this.userId);
-
-    const query = `
-      SELECT h.*, m.utc_date as match_date, m.events, m.competition, m.competition_code, m.matchday, m.status as match_status,
-        s.narrative as story_narrative, s.key_moments as story_key_moments, s.player_highlights as story_player_highlights,
-        0 as watched, COALESCE(ui.liked, 0) as liked, 0 as disliked
-      FROM highlights h
-      INNER JOIN matches m ON h.match_key = m.match_key
-      INNER JOIN stories s ON m.match_key = s.match_key
-      LEFT JOIN user_interactions ui ON ui.highlight_id = h.id AND ui.user_id = ?
-      WHERE ${clauses.join(' AND ')}
-      ORDER BY COALESCE(ui.watched_count, 0) ASC, RANDOM()
-      LIMIT ${HighlightQueue.BATCH_SIZE}`;
-
-    const { results } = await this.db.prepare(query).bind(...params).all();
-    if (results.length === 0) return null;
-    return { highlights: await this.hydrateWithStats(results), bucket: 'least-watched' };
+    const rows = this.applyDiversity(results);
+    if (!rows.length) return null;
+    const highlights = await this.hydrateWithStats(rows);
+    if (replay) return { highlights, bucket: 'least-watched', reset: true };
+    return { highlights, bucket: rows.some(row => row.story_narrative) ? 'weighted' : 'unenriched' };
   }
 
   /**
    * Apply diversity constraints to a ranked candidate pool:
    * - Max 1 clip per match_key
-   * - Max 2 clips per league_code
+   * - Adaptive per-league cap (unfiltered: max 2; single-league filter: full batch)
    * Returns at most BATCH_SIZE rows.
    */
   private applyDiversity(rows: Record<string, unknown>[]): Record<string, unknown>[] {
+    const maxPerLeague = this.leagues.length === 1
+      ? HighlightQueue.BATCH_SIZE
+      : this.leagues.length > 1
+        ? Math.max(3, Math.ceil(HighlightQueue.BATCH_SIZE / this.leagues.length) + 1)
+        : 2;
     const leagueCounts = new Map<string, number>();
     const seenMatches = new Set<string>();
+    const sourceCounts = new Map<string, number>();
+    const deferred: Record<string, unknown>[] = [];
     const selected: Record<string, unknown>[] = [];
-    for (const row of rows) {
-      if (selected.length >= HighlightQueue.BATCH_SIZE) break;
-      const league = row.league_code as string;
-      const matchKey = row.match_key as string;
-      if (matchKey && seenMatches.has(matchKey)) continue;
-      if (league && (leagueCounts.get(league) ?? 0) >= 2) continue;
-      if (matchKey) seenMatches.add(matchKey);
-      if (league) leagueCounts.set(league, (leagueCounts.get(league) ?? 0) + 1);
-      selected.push(row);
+    // Count only selected clips. Reconsider overflow if there aren't enough alternatives.
+    for (const pool of [rows, deferred]) {
+      for (const row of pool) {
+        if (selected.length >= HighlightQueue.BATCH_SIZE) return selected;
+        const source = row.source === 'youtube-shorts' ? 'youtube' : String(row.source);
+        const count = sourceCounts.get(source) ?? 0;
+        if (pool === rows && count >= HighlightQueue.BATCH_SIZE / 2) {
+          deferred.push(row);
+          continue;
+        }
+        const league = row.league_code as string;
+        const matchKey = row.match_key as string;
+        if (matchKey && seenMatches.has(matchKey)) continue;
+        if (league && (leagueCounts.get(league) ?? 0) >= maxPerLeague) continue;
+        if (matchKey) seenMatches.add(matchKey);
+        if (league) leagueCounts.set(league, (leagueCounts.get(league) ?? 0) + 1);
+        selected.push(row);
+        sourceCounts.set(source, count + 1);
+      }
     }
     return selected;
+  }
+
+  /** Safely parse JSON arrays from DB columns without crashing feed rendering. */
+  private static safeJsonParse(raw: unknown): unknown[] {
+    if (typeof raw !== 'string' || !raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   }
 
   /** Enrich raw DB rows with match stats and story data. */
@@ -245,8 +163,8 @@ export class HighlightQueue {
       if (h.storyNarrative) {
         h.story = {
           narrative: h.storyNarrative,
-          keyMoments: h.storyKeyMoments ? JSON.parse(h.storyKeyMoments as string) : [],
-          playerHighlights: h.storyPlayerHighlights ? JSON.parse(h.storyPlayerHighlights as string) : [],
+          keyMoments: HighlightQueue.safeJsonParse(h.storyKeyMoments),
+          playerHighlights: HighlightQueue.safeJsonParse(h.storyPlayerHighlights),
         };
         delete h.storyNarrative;
         delete h.storyKeyMoments;

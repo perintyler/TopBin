@@ -98,6 +98,7 @@
       const data = await res.json();
       if (!data.highlights || data.highlights.length === 0) {
         feedExhausted = true;
+        isLoading = false;
         return;
       }
       const existingIds = new Set(highlights.map(h => h.id));
@@ -413,6 +414,14 @@
       <div class="loading-screen">
         <div class="loading-ring" role="status" aria-label="Loading highlights"></div>
         <p class="loading-text">Loading&hellip;</p>
+      </div>
+    </div>
+  {:else if feedExhausted && !highlights.length}
+    <div class="feed" role="main">
+      <div class="error-screen">
+        <p class="error-text">No recent highlights{selectedLeagues.length ? ' in your selected leagues' : ''}. Check back after the next matches.</p>
+        <button class="retry-btn" on:click={() => { feedExhausted = false; error = false; isLoading = true; fetchBatch(); }}>Refresh</button>
+        <button class="retry-btn" on:click={() => settingsOpen = true}>Settings</button>
       </div>
     </div>
   {:else if error}

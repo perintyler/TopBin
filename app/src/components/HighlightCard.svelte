@@ -315,9 +315,11 @@
         on:click={onToggleStats}
       >stats</button>
 
-      <button class="top-action-btn story" aria-label="View match story" on:click={onOpenStory} disabled={loadingStory}>
-        <span class:loading={loadingStory}>story</span>
-      </button>
+      {#if highlight.story}
+        <button class="top-action-btn story" aria-label="View match story" on:click={onOpenStory} disabled={loadingStory}>
+          <span class:loading={loadingStory}>story</span>
+        </button>
+      {/if}
     </div>
   {/if}
 

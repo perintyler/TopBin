@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS highlights (
   duration_seconds INTEGER,
   import_id INTEGER,
   video_dead INTEGER NOT NULL DEFAULT 0,
+  content_type TEXT DEFAULT 'highlight',
   uuid TEXT
 );
 
@@ -185,6 +186,15 @@ beforeAll(async () => {
   SQL = await initSqlJs();
 });
 
+/** Shift an ISO date string forward so fixtures stay relative to "now" instead of aging out after 30 days. */
+const FIXTURE_DATE_SHIFT_MS = Date.now() - Date.parse(FIXTURES.generated_at);
+function shiftDate(val: unknown): unknown {
+  if (typeof val !== 'string' || !val) return val;
+  const parsed = Date.parse(val);
+  if (Number.isNaN(parsed)) return val;
+  return new Date(parsed + FIXTURE_DATE_SHIFT_MS).toISOString();
+}
+
 /** Create a fresh in-memory DB seeded with all prod fixture data. */
 function fixtureDb(): Database {
   const db = new SQL.Database();
@@ -199,7 +209,7 @@ function fixtureDb(): Database {
       [
         m.match_key as string,   // use match_key as id too
         m.match_key, m.home_team, m.away_team, m.home_score, m.away_score,
-        m.competition, m.competition_code, m.matchday, m.status, m.utc_date, m.events,
+        m.competition, m.competition_code, m.matchday, m.status, shiftDate(m.utc_date), m.events,
       ],
     );
   }
@@ -220,12 +230,14 @@ function fixtureDb(): Database {
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [
         h.id, h.source, h.source_account, h.home_team, h.away_team, h.league_code,
-        h.match_key, h.published_at, h.video_url, h.video_embed, h.video_dead ?? 0,
+        h.match_key, shiftDate(h.published_at), h.video_url, h.video_embed, h.video_dead ?? 0,
         h.duration_seconds, h.uuid, h.match_slug,
       ],
     );
   }
 
+  // The anonymized production export omits titles.
+  db.run("UPDATE highlights SET title = 'Match highlights' WHERE title IS NULL");
   return db;
 }
 
@@ -249,7 +261,7 @@ function seedHighlight(db: Database, opts: SeedOpts = {}): string {
   const source = opts.source ?? 'reddit';
   const leagueCode = opts.leagueCode ?? 'PL';
   const matchKey = opts.matchKey ?? `${leagueCode}:h${id}:a${id}:2026-04-01`;
-  const publishedAt = opts.publishedAt ?? '2026-04-16T12:00:00Z';
+  const publishedAt = opts.publishedAt ?? new Date().toISOString();
   const matchDate = opts.matchDate ?? publishedAt;
   const homeTeam = opts.homeTeam ?? 'Arsenal';
   const awayTeam = opts.awayTeam ?? 'Liverpool';
@@ -277,6 +289,7 @@ function seedHighlight(db: Database, opts: SeedOpts = {}): string {
     [id, source, homeTeam, awayTeam, leagueCode, matchKey, publishedAt, id],
   );
 
+  db.run("UPDATE highlights SET title = 'Match highlights' WHERE id = ?", [id]);
   return id;
 }
 
@@ -361,10 +374,10 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
 
   // ─── Source boost ────────────────────────────────────────────────────────────
 
-  it('source boost: reddit/twitter appear at position 0 more often than espn/youtube (age-controlled)', async () => {
+  it('source boost: official youtube/espn appear at position 0 more often than twitter/scorebat (age-controlled)', async () => {
     // Seed equal counts of same-age highlights from boosted vs unboosted sources.
     // Seeded on top of an empty DB so recency doesn't skew the result.
-    const today = '2026-04-16T12:00:00Z';
+    const today = new Date().toISOString();
     let boostedFirst = 0;
     let otherFirst = 0;
 
@@ -373,7 +386,7 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
       const db = new SQL.Database();
       db.run(SCHEMA);
 
-      const sources = ['reddit', 'twitter', 'espn', 'youtube', 'scorebat', 'espn', 'youtube', 'reddit', 'twitter', 'scorebat'];
+      const sources = ['youtube', 'espn', 'twitter', 'scorebat', 'youtube', 'espn', 'twitter', 'scorebat'];
       for (let j = 0; j < sources.length; j++) {
         seedHighlight(db, {
           source: sources[j],
@@ -388,7 +401,7 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
       const result = await queue.pop();
       const first = result?.highlights[0];
       if (!first) continue;
-      if (first.source === 'reddit' || first.source === 'twitter') boostedFirst++;
+      if (first.source === 'youtube' || first.source === 'espn') boostedFirst++;
       else otherFirst++;
     }
 
@@ -736,8 +749,8 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     // Run pop() many times and track how often each lands at position 0.
     // With DECAY_FACTOR=3.0: today score ~1.0, 7d score ~1/(1+21)=0.045 — ~22x difference.
     // We expect fresh to win position 0 at least 85% of the time.
-    const fresh = '2026-04-16T12:00:00Z';
-    const sevenDaysAgo = '2026-04-09T12:00:00Z';
+    const fresh = new Date().toISOString();
+    const sevenDaysAgo = new Date(Date.now() - 7 * 86400_000).toISOString();
 
     let freshFirst = 0;
     const RUNS = 100;
@@ -759,8 +772,8 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
   });
 
   it('decay magnitude: 1-day-old content beats 14-day-old content most of the time', async () => {
-    const oneDayAgo    = '2026-04-15T12:00:00Z';
-    const fourteenAgo  = '2026-04-02T12:00:00Z';
+    const oneDayAgo    = new Date(Date.now() - 1 * 86400_000).toISOString();
+    const fourteenAgo  = new Date(Date.now() - 14 * 86400_000).toISOString();
 
     let recentFirst = 0;
     const RUNS = 100;
@@ -781,51 +794,33 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     expect(recentFirst).toBeGreaterThanOrEqual(RUNS * 0.75);
   });
 
-  // ─── Source boost magnitude ───────────────────────────────────────────────────
-
-  it('source boost: reddit beats espn at same age by a meaningful margin', async () => {
-    const today = '2026-04-16T12:00:00Z';
-    let redditFirst = 0;
-    const RUNS = 100;
-
-    for (let i = 0; i < RUNS; i++) {
-      idCounter = 0;
-      const db = new SQL.Database();
-      db.run(SCHEMA);
-
-      seedHighlight(db, { id: 'r', source: 'reddit', leagueCode: 'PL', matchKey: 'PL:a:b:rd', publishedAt: today, matchDate: today });
-      seedHighlight(db, { id: 'e', source: 'espn',   leagueCode: 'CL', matchKey: 'CL:c:d:es', publishedAt: today, matchDate: today });
-
-      const result = await new HighlightQueue(makeD1(db), 999, true).pop();
-      if (result?.highlights[0]?.id === 'r') redditFirst++;
-    }
-
-    // 1.5× boost means reddit should win ~60% (random × 1.5 vs random × 1.0)
-    // In practice E[max(1.5U, V)] > E[max(U, V)] — reddit wins ~60% of head-to-heads
-    expect(redditFirst).toBeGreaterThan(RUNS * 0.55);
+  it('puts a fresh match without a story ahead of an older narrated match', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    seedHighlight(db, { id: 'old', matchDate: new Date(Date.now() - 5 * 86400000).toISOString() });
+    seedHighlight(db, { id: 'new', withStory: false });
+    const batch = await new HighlightQueue(makeD1(db), 1).pop();
+    expect(batch?.highlights.map(h => h.id)).toEqual(['new', 'old']);
+    expect(batch?.highlights[0].story).toBeUndefined();
+    expect(batch?.highlights[1].story).toBeDefined();
   });
 
-  // ─── Batch composition over a session ────────────────────────────────────────
-
-  it('batch composition: reddit+twitter make up majority of a typical session', async () => {
-    // Pop 5 batches (80 cards) from the fixture set and verify source distribution
-    const db = fixtureDb();
-    const d1 = makeD1(db);
-    const sourceCounts: Record<string, number> = {};
-
-    for (let round = 0; round < 5; round++) {
-      const queue = new HighlightQueue(d1, 999, true);
-      const result = await queue.pop();
-      for (const h of result?.highlights ?? []) {
-        const src = h.source as string;
-        sourceCounts[src] = (sourceCounts[src] ?? 0) + 1;
-      }
+  it('excludes stale, future, unresolved and simulated clips even on replay', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const days of [29, -1]) {
+      seedHighlight(db, { matchDate: new Date(Date.now() - days * 86400000).toISOString() });
     }
-
-    const total = Object.values(sourceCounts).reduce((a, b) => a + b, 0);
-    const boosted = (sourceCounts['reddit'] ?? 0) + (sourceCounts['twitter'] ?? 0);
-    // Reddit+twitter are 55% of fixture pool and get 1.5× boost — expect >50% of batches
-    expect(boosted / total).toBeGreaterThan(0.5);
+    seedHighlight(db, { id: 'fake', source: 'youtube' });
+    db.run("UPDATE highlights SET title = 'Cup Highlights | PS5 Gameplay' WHERE id = 'fake'");
+    seedHighlight(db, { id: 'fan', source: 'youtube-shorts' });
+    db.run("UPDATE highlights SET title = 'Barça 2-1 Atleti: El fútbol habla' WHERE id = 'fan'");
+    seedHighlight(db, { id: 'orphan', withStory: false });
+    db.run("UPDATE highlights SET match_key = NULL WHERE id = 'orphan'");
+    const queue = new HighlightQueue(makeD1(db), 1);
+    expect(await queue.pop()).toBeNull();
+    db.run('INSERT INTO user_interactions (user_id, highlight_id, watched) SELECT 1, id, 1 FROM highlights');
+    expect(await queue.pop()).toBeNull();
   });
 
   it('batch composition: no single source dominates an entire batch', async () => {
@@ -870,13 +865,14 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
 
     // Insert directly (bypassing seedHighlight's template-literal leagueCode) so the
     // league_code column is truly NULL in SQLite.
+    const nowIso = new Date().toISOString();
     for (let i = 0; i < 10; i++) {
       const mk = `UNKNOWN:team${i}a:team${i}b:2026-04-16`;
       db.run(
         `INSERT OR IGNORE INTO matches (id, match_key, home_team, away_team, home_score, away_score,
            competition, competition_code, matchday, status, utc_date, events)
-         VALUES (?,?,?,?,1,0,'Unknown League',NULL,1,'FINISHED','2026-04-16T12:00:00Z','[]')`,
-        [mk, mk, `TeamA${i}`, `TeamB${i}`],
+         VALUES (?,?,?,?,1,0,'Unknown League',NULL,1,'FINISHED',?,'[]')`,
+        [mk, mk, `TeamA${i}`, `TeamB${i}`, nowIso],
       );
       db.run(
         `INSERT OR IGNORE INTO stories (id, match_key, narrative, key_moments, player_highlights)
@@ -887,7 +883,7 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
         `INSERT INTO highlights (id, source, home_team, away_team, league_code, match_key,
            published_at, video_url, video_dead, uuid)
          VALUES (?,?,?,?,NULL,?,?,'https://example.com/v.mp4',0,?)`,
-        [`nl${i}`, 'reddit', `TeamA${i}`, `TeamB${i}`, mk, '2026-04-16T12:00:00Z', `nl${i}`],
+        [`nl${i}`, 'reddit', `TeamA${i}`, `TeamB${i}`, mk, nowIso, `nl${i}`],
       );
     }
 

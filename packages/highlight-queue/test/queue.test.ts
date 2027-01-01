@@ -62,7 +62,6 @@ describe('HighlightQueue', () => {
   describe('pop', () => {
     it('returns weighted results when unwatched highlights exist', async () => {
       const rows = [makeRow({ id: 1 }), makeRow({ id: 2, match_key: 'PL:chelsea:spurs:2026-03-14' })];
-      // First .all() → weighted query rows, second .all() → match_stats (empty)
       const db = createMockDB(rows, []);
       const queue = new HighlightQueue(db, 1);
 
@@ -74,10 +73,8 @@ describe('HighlightQueue', () => {
       expect(result!.reset).toBeUndefined();
     });
 
-    it('falls back to unenriched when weighted returns empty', async () => {
-      const rows = [makeRow({ id: 5 })];
-      // weighted primary (empty) → weighted fallback (empty) → unenriched (rows) → match_stats (empty)
-      const db = createMockDB([], [], rows, []);
+    it('identifies batches without stories', async () => {
+      const db = createMockDB([makeRow({ story_narrative: null })], []);
       const queue = new HighlightQueue(db, 1);
 
       const result = await queue.pop();
@@ -88,8 +85,7 @@ describe('HighlightQueue', () => {
 
     it('falls back to least-watched when weighted and unenriched both empty', async () => {
       const rows = [makeRow({ id: 5 })];
-      // weighted primary (empty) → weighted fallback (empty) → unenriched (empty) → least-watched (rows) → match_stats (empty)
-      const db = createMockDB([], [], [], rows, []);
+      const db = createMockDB([], rows, []);
       const queue = new HighlightQueue(db, 1);
 
       const result = await queue.pop();
@@ -100,8 +96,7 @@ describe('HighlightQueue', () => {
     });
 
     it('returns null when no highlights exist at all', async () => {
-      // weighted primary (empty) → weighted fallback (empty) → unenriched (empty) → least-watched (empty)
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 1);
 
       const result = await queue.pop();
@@ -124,7 +119,7 @@ describe('HighlightQueue', () => {
     });
 
     it('returns null highlight when queue is empty', async () => {
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 1);
 
       const result = await queue.popOne();
@@ -191,7 +186,6 @@ describe('HighlightQueue', () => {
         { match_key: 'PL:arsenal:liverpool:2026-03-15', stat_type: 'shots_total', team: 'home', value_decimal: null, value_int: 16, value_text: null },
         { match_key: 'PL:arsenal:liverpool:2026-03-15', stat_type: 'shots_total', team: 'away', value_decimal: null, value_int: 9, value_text: null },
       ];
-      // First .all() → highlight rows, second .all() → stats rows
       const db = createMockDB([makeRow()], statsRows);
       const queue = new HighlightQueue(db, 1);
 
@@ -206,20 +200,18 @@ describe('HighlightQueue', () => {
 
   describe('SQL construction', () => {
     it('passes userId for interaction filtering', async () => {
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 42);
 
       await queue.pop();
 
-      // The weighted query should bind userId multiple times
       const bindCall = (db.prepare as any).mock.results[0].value.bind;
       const boundArgs = bindCall.mock.calls[0];
-      // userId appears as: LEFT JOIN param, exclude-watched param, exclude-disliked param
-      expect(boundArgs.filter((a: unknown) => a === 42).length).toBeGreaterThanOrEqual(3);
+      expect(boundArgs).toEqual([42]);
     });
 
     it('uses ORDER BY with RANDOM, source boost, and linear decay in weighted query', async () => {
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 1);
 
       await queue.pop();
@@ -233,26 +225,24 @@ describe('HighlightQueue', () => {
     });
 
     it('excludes watched AND disliked in weighted query', async () => {
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 1);
 
       await queue.pop();
 
       const sql = (db.prepare as any).mock.calls[0][0] as string;
-      expect(sql).toContain('watched = 1');
-      expect(sql).toContain('disliked = 1');
+      expect(sql).toContain('ui.watched, 0) = 0');
+      expect(sql).toContain('ui.disliked, 0) = 0');
     });
 
     it('only excludes disliked in least-watched fallback', async () => {
-      // weighted primary (empty) → weighted fallback (empty) → unenriched (empty) → least-watched (empty)
-      const db = createMockDB([], [], [], []);
+      const db = createMockDB([], []);
       const queue = new HighlightQueue(db, 1);
 
       await queue.pop();
 
-      // Fourth prepare call is the least-watched query (after weighted×2 + unenriched)
-      const sql = (db.prepare as any).mock.calls[3][0] as string;
-      expect(sql).toContain('disliked = 1');
+      const sql = (db.prepare as any).mock.calls[1][0] as string;
+      expect(sql).toContain('ui.disliked, 0) = 0');
       expect(sql).toContain('watched_count');
       expect(sql).toContain('RANDOM()');
     });

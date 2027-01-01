@@ -8,7 +8,6 @@ const interactions = new Hono<{ Bindings: Env; Variables: { authedUserId: number
 function invalidateUserCaches(env: Env, userId: number, ctx: ExecutionContext) {
   if (env.CACHE) {
     ctx.waitUntil(Promise.all([
-      invalidate(env.CACHE, `feed:${userId}`),
       invalidate(env.CACHE, `stories:${userId}`),
     ]));
   }
@@ -40,7 +39,6 @@ interactions.delete('/watched', async (c) => {
   await c.env.DB.prepare('UPDATE user_interactions SET watched = 0, watched_count = 0 WHERE user_id = ?').bind(authedUserId).run();
   // Await cache invalidation directly so the next feed fetch sees fresh data
   if (c.env.CACHE) await Promise.all([
-    invalidate(c.env.CACHE, `feed:${authedUserId}`),
     invalidate(c.env.CACHE, `stories:${authedUserId}`),
   ]);
   return c.json({ ok: true });

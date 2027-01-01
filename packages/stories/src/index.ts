@@ -4,6 +4,8 @@ import { buildContext, searchNews } from './context';
 import { extractKeyMoments, extractPlayerHighlights } from './events';
 import { logger } from '@topbin/observability';
 
+class StoryAuthError extends Error {}
+
 export type { StoryJob, StoryResult, GenerateStoryOpts, LegacyGenerateStoryOpts, MatchData, MatchStat } from './types';
 export { STORY_SYSTEM_PROMPT } from './prompt';
 export { buildContext, searchNews } from './context';
@@ -62,6 +64,10 @@ export async function generateStory(opts: GenerateStoryOpts | LegacyGenerateStor
       });
 
       if (!response.ok) {
+        // Invalid credentials cannot recover during this job's retry loop.
+        if (response.status === 401 || response.status === 403) {
+          throw new StoryAuthError(`Anthropic API ${response.status}: check story credentials`);
+        }
         const error = await response.text();
         if (response.status === 429 && attempt < maxRetries) {
           const retryAfter = parseInt(response.headers.get('retry-after') || '5', 10);
@@ -99,6 +105,7 @@ export async function generateStory(opts: GenerateStoryOpts | LegacyGenerateStor
         throw lastError;
       }
       logger.error('Story generation error', lastError.message, { matchKey: job.matchKey, attempt });
+      if (lastError instanceof StoryAuthError) throw lastError;
       if (attempt < maxRetries) {
         const backoff = 2000 * Math.pow(2, attempt);
         await new Promise(resolve => setTimeout(resolve, backoff));
