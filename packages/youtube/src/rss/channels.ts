@@ -7,14 +7,8 @@ export interface YouTubeChannel {
   priority: number;
 }
 
-// Channel IDs verified 2026-03-10 via YouTube page scraping + RSS feed validation.
+// Channel IDs verified via YouTube page scraping + RSS feed validation.
 // RSS feed URL: https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID
-//
-// ⚠ 2026-03-18: YouTube RSS feeds are 404/500ing across ALL channels.
-// Google's PubSubHubbub docs still list the endpoint as supported, and
-// different YouTube server IPs return different errors — likely a
-// YouTube-side outage, not a permanent deprecation. Monitor and remove
-// this warning when feeds recover.
 export const CHANNELS: YouTubeChannel[] = [
   // Official league channels (verified RSS feeds with highlight content)
   { channelId: 'UCG5qGWdu8nIRZqJ_GgDwQ-w', name: 'Premier League', leagues: ['PL'], priority: 10 },

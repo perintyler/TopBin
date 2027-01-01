@@ -5,6 +5,6 @@ export const HIGHLIGHT_SOURCES = {
   scorebat: { enabled: true },
   twitter: { enabled: true },
   espn: { enabled: true },
-  youtube_rss: { enabled: false },
+  youtube_rss: { enabled: true },
   youtube_search: { enabled: true },
 } as const;

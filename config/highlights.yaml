@@ -11,6 +11,6 @@ sources:
   espn:
     enabled: true
   youtube_rss:
-    enabled: false  # YouTube RSS feeds 404 across all channels since 2026-03-18
+    enabled: true
   youtube_search:
     enabled: true

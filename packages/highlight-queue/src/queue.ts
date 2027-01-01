@@ -92,6 +92,7 @@ export class HighlightQueue {
       WHERE ${clauses.join(' AND ')}
       ORDER BY ${replay ? 'COALESCE(ui.watched_count, 0) ASC,' : ''}
         CASE WHEN ${age} <= 3 THEN 0 WHEN ${age} <= 7 THEN 1 ELSE 2 END,
+        CASE WHEN h.source IN ('youtube', 'espn') AND h.duration_seconds >= 60 THEN 0 ELSE 1 END,
         ABS(RANDOM()) * ${HighlightQueue.SOURCE_WEIGHT_SQL} / (1.0 + (${age}) * 2.5) DESC
       LIMIT ${HighlightQueue.CANDIDATE_LIMIT}`;
 

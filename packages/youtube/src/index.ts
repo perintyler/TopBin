@@ -34,6 +34,7 @@ import { titleContainsTeam } from './team-names.js';
 
 export interface Highlight {
   id: string;
+  matchKey?: string;
   title: string;
   homeTeam: string;
   awayTeam: string;
@@ -55,7 +56,8 @@ export interface Highlight {
 function matchedVideoToHighlight(mv: MatchedVideo, shorts: boolean): Highlight {
   const v = mv.video;
   return {
-    id: `youtube-${v.videoId}`,
+    id: shorts ? `youtube-shorts-${v.videoId}` : `youtube-${v.videoId}`,
+    matchKey: mv.match.id,
     title: v.title,
     homeTeam: mv.match.homeTeam,
     awayTeam: mv.match.awayTeam,

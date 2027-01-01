@@ -450,7 +450,15 @@ async function espnFetch(url: string): Promise</* eslint-disable @typescript-esl
   return res.json();
 }
 
-function siteApi(path: string): Promise<any> { return espnFetch(`${SITE_BASE}${path}`); }
+async function siteApi(path: string): Promise<any> {
+  try {
+    return await espnFetch(`${SITE_BASE}${path}`);
+  } catch (error) {
+    // Use the same host fallback for discovery, event lookup and video summaries.
+    if (!(error instanceof Error) || !/^ESPN API (403|404|5\d\d):/.test(error.message)) throw error;
+    return espnFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer${path}`);
+  }
+}
 function standingsApi(path: string): Promise<any> { return espnFetch(`${STANDINGS_BASE}${path}`); }
 function coreApi(path: string): Promise<any> { return espnFetch(`${CORE_BASE}${path}`); }
 
@@ -682,16 +690,7 @@ function mapScoreboardEvents(events: any[]): ScoreboardMatch[] {
 export async function fetchScoreboard(leagueSlug: string, date: string, dateTo?: string): Promise<ScoreboardMatch[]> {
   const dates = expandDates(date, dateTo);
   const results = await Promise.allSettled(
-    dates.map(async d => {
-      const path = `/${leagueSlug}/scoreboard?dates=${d}`;
-      try {
-        return await siteApi(path);
-      } catch (error) {
-        // Some ESPN regions serve only the standard scoreboard host.
-        if (!(error instanceof Error) || !/^ESPN API (403|404|5\d\d):/.test(error.message)) throw error;
-        return espnFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer${path}`);
-      }
-    }),
+    dates.map(d => siteApi(`/${leagueSlug}/scoreboard?dates=${d}`)),
   );
 
   const seenIds = new Set<string>();

@@ -5,7 +5,7 @@ import { matchIdFromHighlight } from '@topbin/matching';
 import type { Highlight, Match } from '../types';
 
 function ytHighlightToHighlight(h: YTHighlight): Highlight {
-  const matchKey = matchIdFromHighlight({
+  const matchKey = h.matchKey ?? matchIdFromHighlight({
     homeTeam: h.homeTeam,
     awayTeam: h.awayTeam,
     matchDate: h.matchDate,

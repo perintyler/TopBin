@@ -12,6 +12,8 @@ export interface RSSVideoEntry {
   channelId: string;
   publishedAt: string;
   thumbnailUrl?: string;
+  link?: string;
+  isShort?: boolean;
 }
 
 function extractTag(xml: string, tag: string): string {
@@ -38,9 +40,19 @@ export function parseRSSFeed(xml: string, channelId: string): RSSVideoEntry[] {
     const title = decodeXmlEntities(extractTag(entry, 'title'));
     const publishedAt = extractTag(entry, 'published');
     const thumbnailUrl = extractAttr(entry, 'media:thumbnail', 'url');
+    const link = extractAttr(entry, 'link', 'href');
+    const isShort = link.includes('/shorts/');
 
     if (videoId && title) {
-      entries.push({ videoId, title, channelName, channelId, publishedAt, thumbnailUrl });
+      entries.push({
+        videoId,
+        title,
+        channelName,
+        channelId,
+        publishedAt,
+        thumbnailUrl,
+        ...(link ? { link, isShort } : {}),
+      });
     }
   }
 
@@ -49,6 +61,8 @@ export function parseRSSFeed(xml: string, channelId: string): RSSVideoEntry[] {
 
 function decodeXmlEntities(s: string): string {
   return s
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')

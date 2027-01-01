@@ -805,6 +805,17 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     expect(batch?.highlights[1].story).toBeDefined();
   });
 
+  it('prefers a full recap to a Short for the same match', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const source of ['youtube-shorts', 'youtube']) {
+      seedHighlight(db, { source, matchKey: 'PL:a:b', withStory: false });
+    }
+    db.run("UPDATE highlights SET duration_seconds = CASE WHEN source = 'youtube' THEN 300 ELSE 30 END");
+    const batch = await new HighlightQueue(makeD1(db), 1).pop();
+    expect(batch?.highlights.map(h => h.source)).toEqual(['youtube']);
+  });
+
   it('distinguishes Chelsea FC highlights from EA FC simulations', async () => {
     const db = new SQL.Database();
     db.run(SCHEMA);

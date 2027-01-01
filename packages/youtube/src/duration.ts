@@ -8,12 +8,23 @@ export interface VideoDetails {
   durationSeconds: number;
   duration: string;
   viewCount: number;
+  embeddable?: boolean;
+  uploadStatus?: string;
+  privacyStatus?: string;
+  liveBroadcastContent?: string;
+  regionBlocked?: string[];
+  regionAllowed?: string[];
 }
 
 interface YouTubeVideoItem {
   id: string;
-  contentDetails?: { duration: string };
+  contentDetails?: {
+    duration: string;
+    regionRestriction?: { blocked?: string[]; allowed?: string[] };
+  };
   statistics?: { viewCount: string };
+  status?: { embeddable?: boolean; uploadStatus?: string; privacyStatus?: string };
+  snippet?: { liveBroadcastContent?: string };
 }
 
 export function parseDuration(iso: string): number {
@@ -47,7 +58,7 @@ export async function fetchVideoDetails(
   for (let i = 0; i < videoIds.length; i += 50) {
     const batch = videoIds.slice(i, i + 50);
     const params = new URLSearchParams({
-      part: 'contentDetails,statistics',
+      part: 'contentDetails,statistics,status,snippet',
       id: batch.join(','),
       key: apiKey,
     });
@@ -72,6 +83,12 @@ export async function fetchVideoDetails(
           durationSeconds: secs,
           duration: formatDuration(secs),
           viewCount: v.statistics ? parseInt(v.statistics.viewCount) || 0 : 0,
+          embeddable: v.status?.embeddable !== false,
+          uploadStatus: v.status?.uploadStatus,
+          privacyStatus: v.status?.privacyStatus,
+          liveBroadcastContent: v.snippet?.liveBroadcastContent,
+          regionBlocked: v.contentDetails?.regionRestriction?.blocked,
+          regionAllowed: v.contentDetails?.regionRestriction?.allowed,
         });
       }
     } catch (err) {

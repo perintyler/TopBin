@@ -31,6 +31,20 @@ function makeDetails(videoId: string, secs: number, views = 100000): VideoDetail
 }
 
 describe('matchVideosToGames', () => {
+  it('requires playable metadata and excludes pre-kickoff videos and discussion', () => {
+    const details = new Map([['abc123', makeDetails('abc123', 300)]]);
+    expect(matchVideosToGames([makeVideo()], [match], new Map())).toEqual([]);
+    for (const video of [
+      makeVideo({ publishedAt: '2026-03-09T14:30:00Z' }),
+      makeVideo({ title: 'Arsenal vs Chelsea | Post-match reaction' }),
+      makeVideo({ isShort: true }),
+    ]) {
+      expect(matchVideosToGames([video], [match], details)).toEqual([]);
+    }
+    details.get('abc123')!.embeddable = false;
+    expect(matchVideosToGames([makeVideo()], [match], details)).toEqual([]);
+  });
+
   it('matches a highlight video to a game', () => {
     const video = makeVideo();
     const details = new Map([['abc123', makeDetails('abc123', 600)]]);
