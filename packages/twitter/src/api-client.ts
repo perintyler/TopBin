@@ -429,11 +429,15 @@ function extractEntries(data: any, path: string[]): any[] {
 }
 
 export async function getUserTweets(userId: string, count = 40): Promise<ParsedTweet[]> {
+  return (await timelinePage(userId, count)).tweets;
+}
+
+export async function timelinePage(userId: string, count = 40, cursor?: string) {
   const data = await graphqlFetch(
     'UserTweets',
     {
       userId,
-      count,
+      count, cursor,
       includePromotedContent: false,
       withQuickPromoteEligibilityTweetFields: true,
       withVoice: true,
@@ -443,7 +447,10 @@ export async function getUserTweets(userId: string, count = 40): Promise<ParsedT
   );
 
   const entries = extractEntries(data, ['user', 'result']);
-  return entries.map(parseTweetEntry).filter((t): t is ParsedTweet => t !== null);
+  return {
+    tweets: entries.map(parseTweetEntry).filter((t): t is ParsedTweet => t !== null),
+    next: entries.find(entry => entry.content?.cursorType === 'Bottom')?.content?.value as string | undefined,
+  };
 }
 
 export async function getUserHighlightsTweets(

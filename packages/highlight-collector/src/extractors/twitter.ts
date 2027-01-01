@@ -71,6 +71,9 @@ export class TwitterExtractor implements HighlightExtractor {
         eligibleAccounts: accounts.length, rejected: twitterHighlights.length - highlights.length, total: twitterHighlights.length, candidates, matched, checked, previewErrors, count: highlights.length,
       });
 
+      if (checked > 0 && previewErrors === checked) {
+        throw new Error('Every eligible preview failed');
+      }
       return {
         data: highlights,
         raw: twitterHighlights,

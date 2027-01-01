@@ -352,15 +352,15 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
 
   it('recency decay: recently-published highlights appear at position 0 more often', async () => {
     // The fixture set spans 0–53 days. Count how often position 0 is a fresh (<3d) vs stale (>14d) highlight.
-    const cutoffFresh = new Date('2026-04-13').toISOString(); // 3 days ago
-    const cutoffStale = new Date('2026-04-02').toISOString(); // 14 days ago
+    const cutoffFresh = new Date(Date.now() - 3 * 86400000).toISOString();
+    const cutoffStale = new Date(Date.now() - 14 * 86400000).toISOString();
 
     let freshFirst = 0;
     let staleFirst = 0;
 
+    const db = fixtureDb();
+    const queue = new HighlightQueue(makeD1(db), 999, true);
     for (let i = 0; i < 80; i++) {
-      const db = fixtureDb();
-      const queue = new HighlightQueue(makeD1(db), 999, true);
       const result = await queue.pop();
       const first = result?.highlights[0];
       if (!first) continue;

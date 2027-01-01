@@ -11,7 +11,7 @@
  */
 
 import type { TwitterHighlight, TwitterConfig, TimeWindow } from './types';
-import { resolveUserId, getUserTweets, ensureQueryIds, resetTwitterRunState } from './api-client';
+import { resolveUserId, timelinePage, ensureQueryIds, resetTwitterRunState } from './api-client';
 import { filterVideoTweets } from './dedup';
 import { extractMatchFromTweet } from './extraction';
 import { enrichFromReplies, type TweetWithMatch } from './enrichment';
@@ -51,12 +51,33 @@ export async function fetchTwitterApiHighlights(
   const highlights: TwitterHighlight[] = [];
   const seenIds = new Set<string>();
 
+  // Matchday commentary can bury the video beyond page one. Bound backfill
+  // across the run so a busy account cannot consume the whole workflow step.
+  let pageBudget = 24;
+  const deadline = Date.now() + 235_000;
   for (const account of accounts) {
+    if (Date.now() >= deadline) {
+      await logger.warn('plays:timeline-budget', { account });
+      break;
+    }
     try {
       const userId = await resolveUserId(account);
 
       // 1. Fetch (timeline only — highlights tab rarely has unique content and costs an extra API call)
-      const timelineTweets = await getUserTweets(userId, 40);
+      const first = await timelinePage(userId);
+      const timelineTweets = [...first.tweets];
+      let page = first;
+      const clubFeed = HANDLE_TO_TEAM[account.toLowerCase()] || account === 'SkyBetChamp';
+      for (let depth = 1; clubFeed && depth < 4 && pageBudget > 0 && page.next && Date.now() < deadline; depth++) {
+        if (!page.tweets.length || page.tweets.some(t => Date.parse(t.createdAt) < since.getTime())) break;
+        pageBudget--;
+        try {
+          const next = await timelinePage(userId, 40, page.next);
+          timelineTweets.push(...next.tweets);
+          if (next.next === page.next) break;
+          page = next;
+        } catch { break; } // Retain valid earlier pages during transient failures.
+      }
 
       // 2. Dedup & filter
       const videoTweets = filterVideoTweets(timelineTweets, [], since, seenIds);
@@ -131,7 +152,7 @@ export async function fetchTwitterApiHighlights(
   }
 
   logger.info('Twitter extraction complete', {
-    total: highlights.length,
+    total: highlights.length, extraPages: 24 - pageBudget,
   });
 
   return highlights;

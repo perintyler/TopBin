@@ -455,7 +455,7 @@ export default {
     }
 
     // Collector requests check only recent plays. Legacy sources run on their own schedule.
-    if (url.pathname === '/plays' && request.method === 'POST') {
+    if (url.hostname === 'highlight-cleaner' && url.pathname === '/plays' && request.method === 'POST') {
       const { results } = await env.DB.prepare(`
         SELECT id, source, video_url, video_embed FROM highlights
         WHERE content_type = 'play' AND video_dead = 0 AND published_at >= date('now', '-30 days')

@@ -28,7 +28,7 @@ it('keeps colliding legacy URLs, checks dead plays and tolerates transient failu
   } } as unknown as D1Database;
   vi.stubGlobal('fetch', async (url: string) => new Response(null, { status: url.includes('dead') ? 410 : 503 }));
   try {
-    const run = async () => (await worker.fetch(new Request('https://cleaner/plays', { method: 'POST' }), { DB })).json();
+    const run = async () => (await worker.fetch(new Request('https://highlight-cleaner/plays', { method: 'POST' }), { DB })).json();
     expect(await run()).toEqual({ checked: 2, dead: 1, repaired: 1 });
     expect(await run()).toEqual({ checked: 1, dead: 0, repaired: 0 });
     expect(db.exec('SELECT count(*) FROM highlights')[0].values[0][0]).toBe(5);

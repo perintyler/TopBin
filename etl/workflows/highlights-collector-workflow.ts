@@ -95,7 +95,7 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
       }).catch(() => {}); // non-fatal
     }
 
-    const twitterHighlights = await step.do('extract-twitter', {
+    const twitterResult = await step.do('extract-twitter', {
       retries: { limit: 1, delay: '10 seconds' },
     }, async () => {
       const result = await new TwitterExtractor(undefined, undefined, this.env.TWITTER_PUBLIC_BEARER_TOKEN).extract(matches);
@@ -113,8 +113,9 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
       });
     }).catch(async err => {
       await logger.error('plays:twitter-failed', err);
-      return [] as Highlight[];
+      return null;
     });
+    const twitterHighlights = twitterResult ?? [];
 
     // ESPN: call public API for each finished match to find highlight videos
     // Fetch match keys that already have ESPN highlights so we can prioritize matches without
@@ -243,12 +244,27 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
       return null;
     }) : null;
 
+    const coverage = await step.do('play-coverage', async () => {
+      const row = await this.env.DB.prepare(`
+        SELECT COUNT(DISTINCT m.match_key) AS games, COUNT(DISTINCT h.match_key) AS covered,
+               COUNT(h.id) AS plays, COUNT(DISTINCT h.source_account) AS accounts
+        FROM matches m LEFT JOIN highlights h ON m.match_key=h.match_key
+          AND h.content_type='play' AND h.video_dead=0
+        WHERE m.status='FINISHED' AND julianday(m.utc_date) BETWEEN julianday('now','-7 days') AND julianday('now')
+      `).first<{ games: number; covered: number; plays: number; accounts: number }>();
+      const pct = row?.games ? Math.round(100 * row.covered / row.games) : null;
+      return { ...row, coverage_pct: pct };
+    });
+    const failure = !cleanup ? 'Cleanup failed after load' : !twitterResult ? 'Club timelines failed' : undefined;
     await step.do('track', async () => {
-      await d1.trackWorkflowRun(event.instanceId, 'highlights-collector', cleanup ? 'completed' : 'failed',
-        cleanup ? undefined : 'Cleanup failed after load', { ...metrics, cleanup });
-      await logger.info('plays:load', { ...metrics, checked: cleanup?.checked, dead: cleanup?.dead, repaired: cleanup?.repaired });
+      await d1.trackWorkflowRun(event.instanceId, 'highlights-collector', failure ? 'failed' : 'completed',
+        failure, { ...metrics, cleanup, coverage });
+      if (coverage.coverage_pct !== null && coverage.coverage_pct < 80) {
+        await logger.warn('plays:coverage-low', coverage);
+      }
+      await logger.info('plays:load', { ...metrics, ...coverage, checked: cleanup?.checked, dead: cleanup?.dead, repaired: cleanup?.repaired });
       await logger.flush();
     });
-    if (!cleanup) throw new Error('Highlights loaded but cleanup did not complete');
+    if (failure) throw new Error(failure);
   }
 }
