@@ -43,35 +43,6 @@ export const TWITTER_CONFIG: TwitterConfig = {
       "category": "league",
       "enabled": true
     },
-    { "handle": "InterMiamiCF", "category": "mls", "enabled": true },
-    { "handle": "LAFC", "category": "mls", "enabled": true },
-    { "handle": "LAGalaxy", "category": "mls", "enabled": true },
-    { "handle": "NewYorkCityFC", "category": "mls", "enabled": true },
-    { "handle": "NewYorkRedBulls", "category": "mls", "enabled": true },
-    { "handle": "SoundersFC", "category": "mls", "enabled": true },
-    { "handle": "ColumbusCrew", "category": "mls", "enabled": true },
-    { "handle": "ATLUTD", "category": "mls", "enabled": true },
-    { "handle": "NashvilleSC", "category": "mls", "enabled": true },
-    { "handle": "ChicagoFire", "category": "mls", "enabled": true },
-    { "handle": "FCCincinnati", "category": "mls", "enabled": true },
-    { "handle": "SportingKC", "category": "mls", "enabled": true },
-    { "handle": "ColoradoRapids", "category": "mls", "enabled": true },
-    { "handle": "AustinFC", "category": "mls", "enabled": true },
-    { "handle": "PhilaUnion", "category": "mls", "enabled": true },
-    { "handle": "TimbersFC", "category": "mls", "enabled": true },
-    { "handle": "TorontoFC", "category": "mls", "enabled": true },
-    { "handle": "SanDiegoFC", "category": "mls", "enabled": true },
-    { "handle": "NERevolution", "category": "mls", "enabled": true },
-    { "handle": "FCDallas", "category": "mls", "enabled": true },
-    { "handle": "HoustonDynamo", "category": "mls", "enabled": true },
-    { "handle": "MinnesotaUnited", "category": "mls", "enabled": true },
-    { "handle": "WhitecapsFC", "category": "mls", "enabled": true },
-    { "handle": "SJEarthquakes", "category": "mls", "enabled": true },
-    { "handle": "OrlandoCitySC", "category": "mls", "enabled": true },
-    { "handle": "stlCITYsc", "category": "mls", "enabled": true },
-    { "handle": "RealSaltLake", "category": "mls", "enabled": true },
-    { "handle": "cfmontreal", "category": "mls", "enabled": true },
-    { "handle": "dcunited", "category": "mls", "enabled": true },
     {
       "handle": "Arsenal",
       "category": "club",
@@ -93,7 +64,7 @@ export const TWITTER_CONFIG: TwitterConfig = {
       "enabled": true
     },
     {
-      "handle": "OfficialBHAFC",
+      "handle": "BHAFC",
       "category": "club",
       "enabled": true
     },
@@ -198,8 +169,7 @@ export const TWITTER_CONFIG: TwitterConfig = {
     {
       "handle": "RCCeltaEN",
       "category": "club",
-      "enabled": false,
-      "notes": "Handle cannot be resolved (renamed or suspended)"
+      "enabled": true
     },
     {
       "handle": "Elchecf_en",
@@ -574,15 +544,196 @@ export const TWITTER_CONFIG: TwitterConfig = {
       "category": "americas",
       "enabled": true
     },
-    { "handle": "LigaBBVAMX", "category": "americas", "enabled": true },
-    { "handle": "TyCSports", "category": "americas", "enabled": true },
-    { "handle": "LigaAFA", "category": "americas", "enabled": true },
-    { "handle": "ESPNArgentina", "category": "americas", "enabled": true },
-    { "handle": "TNTSportsAR", "category": "americas", "enabled": true },
-    { "handle": "Brasileirao", "category": "americas", "enabled": true },
-    { "handle": "ESPNBrasil", "category": "americas", "enabled": true },
-    { "handle": "OfficialPSL", "category": "league", "enabled": true },
-    { "handle": "SuperSportTV", "category": "league", "enabled": true },
+    {
+      "handle": "InterMiamiCF",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "LAFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "LAGalaxy",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "NewYorkCityFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "RedBullNewYork",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "SoundersFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "ColumbusCrew",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "ATLUTD",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "NashvilleSC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "ChicagoFire",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "FCCincinnati",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "SportingKC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "ColoradoRapids",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "AustinFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "PhilaUnion",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "TimbersFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "TorontoFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "SanDiegoFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "NERevolution",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "FCDallas",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "HoustonDynamo",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "MinnesotaUnited",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "WhitecapsFC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "SJEarthquakes",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "OrlandoCitySC",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "stlCITYsc",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "RealSaltLake",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "cfmontreal",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "dcunited",
+      "category": "mls",
+      "enabled": true
+    },
+    {
+      "handle": "LigaBBVAMX",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "TyCSports",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "LigaAFA",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "ESPNArgentina",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "TNTSportsAR",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "Brasileirao",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "ESPNBrasil",
+      "category": "americas",
+      "enabled": true
+    },
+    {
+      "handle": "OfficialPSL",
+      "category": "league",
+      "enabled": true
+    },
+    {
+      "handle": "SuperSportTV",
+      "category": "league",
+      "enabled": true
+    },
     {
       "handle": "UWCL",
       "category": "womens",

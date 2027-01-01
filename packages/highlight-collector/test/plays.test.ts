@@ -36,3 +36,11 @@ it('excludes restricted video and discussion from ESPN plays', () => {
   expect(isSinglePlay({ ...clip, geoRestrictions: ['US'] }, 'clip.mp4')).toBe(false);
   expect(isSinglePlay({ ...clip, headline: 'Why the goal stood' }, 'clip.mp4')).toBe(false);
 });
+
+it('has a fixture mapping for each enabled club account', async () => {
+  const { TWITTER_CONFIG } = await import('../src/extractors/twitter-accounts');
+  const { HANDLE_TO_TEAM } = await import('@topbin/twitter');
+  const missing = TWITTER_CONFIG.accounts.filter(a => a.enabled && ['mls', 'club'].includes(a.category)
+    && !HANDLE_TO_TEAM[a.handle.toLowerCase()]);
+  expect(missing).toEqual([]);
+});

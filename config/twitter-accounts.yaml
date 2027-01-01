@@ -65,7 +65,7 @@ accounts:
     league: PL
     enabled: true
 
-  - handle: OfficialBHAFC
+  - handle: BHAFC
     category: club
     league: PL
     enabled: true
@@ -559,10 +559,10 @@ accounts:
   - handle: LAGalaxy
     category: mls
     enabled: true
-  - handle: NYCFC
+  - handle: NewYorkCityFC
     category: mls
     enabled: true
-  - handle: NewYorkRedBulls
+  - handle: RedBullNewYork
     category: mls
     enabled: true
   - handle: SoundersFC
