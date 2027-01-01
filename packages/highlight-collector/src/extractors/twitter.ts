@@ -5,7 +5,7 @@ import { fetchTwitterApiHighlights, setAnthropicApiKey, setTwitterBearerToken } 
 import { logger } from '@topbin/observability';
 import type { TwitterConfig } from '@topbin/twitter';
 import { HANDLE_TO_TEAM } from '@topbin/twitter';
-import { fixtureForPost, playCandidate, pitchPreview } from '../plays';
+import { hasRecentFixture, fixtureForPost, playCandidate, pitchPreview } from '../plays';
 import { TWITTER_CONFIG } from './twitter-accounts';
 
 export class TwitterExtractor implements HighlightExtractor {
@@ -19,8 +19,12 @@ export class TwitterExtractor implements HighlightExtractor {
 
   async extract(matches: Match[]): Promise<ExtractorResult<Highlight>> {
     try {
-      const twitterHighlights = await Promise.race([
-        fetchTwitterApiHighlights(this.config, {
+      const now = Date.now();
+      const accounts = this.config.accounts.filter(a =>
+        a.enabled && hasRecentFixture(matches, now, HANDLE_TO_TEAM[a.handle.toLowerCase()])
+      );
+      const twitterHighlights = accounts.length === 0 ? [] : await Promise.race([
+        fetchTwitterApiHighlights({ ...this.config, accounts }, {
           from: new Date(Date.now() - 48 * 60 * 60 * 1000),
         }),
         new Promise<never>((_, reject) =>
@@ -29,9 +33,10 @@ export class TwitterExtractor implements HighlightExtractor {
       ]);
 
       const highlights: Highlight[] = [];
-      let matched = 0, checked = 0, previewErrors = 0;
+      let candidates = 0, matched = 0, checked = 0, previewErrors = 0;
       for (const th of twitterHighlights) {
         if (!playCandidate(th.title, th.durationSeconds)) continue;
+        candidates++;
         const fixture = fixtureForPost(th, matches, HANDLE_TO_TEAM[th.sourceAccount.toLowerCase()]);
         if (!fixture) continue;
         matched++;
@@ -55,7 +60,7 @@ export class TwitterExtractor implements HighlightExtractor {
         });
       }
       await logger.info('plays:club-filter', {
-        total: twitterHighlights.length, matched, checked, previewErrors, count: highlights.length,
+        eligibleAccounts: accounts.length, total: twitterHighlights.length, candidates, matched, checked, previewErrors, count: highlights.length,
       });
 
       return {

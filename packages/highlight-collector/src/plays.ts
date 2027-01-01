@@ -13,6 +13,16 @@ export function playCandidate(title: string, seconds?: number): boolean {
   return !!seconds && seconds >= 8 && seconds <= 60 && !offPitch.test(text) && action.test(text);
 }
 
+// Never spend a timeline request on a club whose every post would fail fixtureForPost.
+// League accounts can cover any fixture. Rotate the eligible set on busy match days.
+export function hasRecentFixture(matches: Match[], now: number, club?: string): boolean {
+  return matches.some(m => {
+    const elapsed = now - Date.parse(m.utc_date);
+    return elapsed >= 0 && elapsed <= 96 * 3600_000 && ['FINISHED', 'LIVE'].includes(m.status)
+      && (!club || namesMatch(club, m.home_team) || namesMatch(club, m.away_team));
+  });
+}
+
 export function fixtureForPost(post: TwitterHighlight, matches: Match[], club?: string): Match | undefined {
   const teams = [post.homeTeam, post.awayTeam].filter(t => t && t !== 'Unknown');
   if (!teams.length && !club) return;

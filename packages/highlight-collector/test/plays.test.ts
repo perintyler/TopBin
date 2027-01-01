@@ -44,3 +44,14 @@ it('has a fixture mapping for each enabled club account', async () => {
     && !HANDLE_TO_TEAM[a.handle.toLowerCase()]);
   expect(missing).toEqual([]);
 });
+
+it('limits timeline requests to clubs with a possible fixture and league accounts', async () => {
+  const { hasRecentFixture } = await import('../src/plays');
+  const games = [{ utc_date: '2026-12-30T20:00Z', home_team: 'Arsenal', away_team: 'Liverpool', status: 'FINISHED' } as Match];
+  const now = Date.parse('2026-12-31T09:00Z');
+  expect(hasRecentFixture(games, now, 'Liverpool')).toBe(true);
+  expect(hasRecentFixture(games, now, 'Chelsea')).toBe(false);
+  expect(hasRecentFixture(games, now)).toBe(true);
+  expect(hasRecentFixture(games, now - 86400000)).toBe(false);
+  expect(hasRecentFixture(games, now + 4 * 86400000)).toBe(false);
+});
