@@ -11,7 +11,7 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     id: 1,
     uuid: 'abc-123',
     source: 'twitter',
-    title: 'Arsenal vs Liverpool',
+    title: 'Arsenal vs Liverpool Highlights',
     home_team: 'Arsenal',
     away_team: 'Liverpool',
     home_score: 2,

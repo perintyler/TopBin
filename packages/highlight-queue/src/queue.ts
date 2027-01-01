@@ -34,20 +34,17 @@ export class HighlightQueue {
     "(h.source != 'youtube' OR h.duration_seconds IS NULL OR h.duration_seconds <= 900)",
     "(h.source != 'youtube-shorts' OR h.duration_seconds IS NULL OR h.duration_seconds <= 180)",
     "NOT (h.source = 'scorebat' AND COALESCE(h.video_url, '') LIKE '%scorebat.com/%-live-stream%' AND COALESCE(trim(h.video_embed), '') = '')",
-    // Open search also finds fan reactions and score-only graphics.
-    `(h.source NOT IN ('youtube', 'youtube-shorts') OR ${[
-      'highlight', 'goal', 'gol', 'save', 'assist', 'penalt', 'red card', 'free kick',
-      'resumen', 'resumo', 'moments', 'momentos', 'sintesi', 'résumé', 'zusammenfassung',
-      'parada', 'but de', 'tor des', 'all angles',
-    ].map(term => `lower(h.title) LIKE '%${term}%'`).join(' OR ')})`,
-    // Match game names at a word boundary so Chelsea FC is still eligible.
-    ...['ea fc', 'eafc', 'pes 2'].map(term =>
-      `(' ' || lower(coalesce(h.title, ''))) NOT GLOB '*[^a-z0-9]${term}*'`),
-    ...['simulation', 'gameplay', 'ps5', 'watchalong',
-      'watch along', 'live stream', 'press conference', 'preview', 'prediction',
-      'training session', 'post-match interview', 'throwback', 'on this day', 'podcast']
-      .map(term => `lower(coalesce(h.title, '')) NOT LIKE '%${term}%'`),
+    // Club timelines include pre-match promos tagged to the upcoming fixture.
+    "(h.source != 'twitter' OR julianday(h.published_at) >= julianday(m.utc_date))",
   ];
+
+  private static isMatchFootage(row: Record<string, unknown>): boolean {
+    const title = String(row.title ?? '').replace(/https?:\/\/\S+/gi, '');
+    if (/^highlight from @|\b(?:simulation|gameplay|pes 2\d+|ea\s*fc\d*|ps5|watch\s*along|live stream|press conference|preview|predictions?|training|post[- ]match|throwback|on this day|last time out|years? ago|podcast|reacts?|reactions?|pixel recap|top plays of|best of|interview|highlights? show)\b/i.test(title)) return false;
+    if (!['youtube', 'youtube-shorts', 'twitter'].includes(String(row.source))) return true;
+    // Require an action cue. Substring matches like "Gol" in "Goldbridge" leak commentary.
+    return /\b(?:highlights?|go+a+l+s?|go+l+(?:es|s|azo)?|sav(?:e[sd]?|ing)|assists?|penalt(?:y|ies)|red card|free kick|resumen|resumo|moments|momentos|sintesi|zusammenfassung|parada|but de|tor des|all angles|scores|scored|equalis(?:er|es)|winner|finish(?:es)?|from the spot|header|volley|strike|screamer)\b|résumé/i.test(title);
+  }
 
   constructor(private db: D1Database, private userId: number, private fresh = false, private leagues: string[] = []) {}
 
@@ -55,7 +52,7 @@ export class HighlightQueue {
   private leagueFilter(): { clause: string; params: string[] } | null {
     if (this.leagues.length === 0) return null;
     const placeholders = this.leagues.map(() => '?').join(', ');
-    return { clause: `h.league_code IN (${placeholders})`, params: [...this.leagues] };
+    return { clause: `COALESCE(NULLIF(h.league_code, 'null'), m.competition_code) IN (${placeholders})`, params: [...this.leagues] };
   }
 
   async pop(): Promise<PopResult | null> {
@@ -99,7 +96,11 @@ export class HighlightQueue {
       LIMIT ${HighlightQueue.CANDIDATE_LIMIT}`;
 
     const { results } = await this.db.prepare(query).bind(...params).all();
-    const rows = this.applyDiversity(results);
+    const candidates = results.filter(HighlightQueue.isMatchFootage);
+    for (const row of candidates) {
+      if (!row.league_code || row.league_code === 'null') row.league_code = row.competition_code;
+    }
+    const rows = this.applyDiversity(candidates);
     if (!rows.length) return null;
     const highlights = await this.hydrateWithStats(rows);
     if (replay) return { highlights, bucket: 'least-watched', reset: true };

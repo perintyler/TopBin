@@ -853,18 +853,21 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
 
   // ─── null league_code handling ────────────────────────────────────────────────
 
-  it('null league_code: highlights without a league are not blocked by diversity filter', async () => {
-    // 48% of real highlights have null league_code. They must still appear.
-    const db = fixtureDb();
-    const queue = new HighlightQueue(makeD1(db), 999, true);
-    const result = await queue.pop();
-
-    const nullLeagueCount = result!.highlights.filter(
-      h => !h.leagueCode || h.leagueCode === 'null',
-    ).length;
-
-    // With ~48% of fixtures having null league, we expect some in every batch
-    expect(nullLeagueCount).toBeGreaterThan(0);
+  it('uses fixture leagues and filters club posts and reactions from linked clips', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const [id, title] of [
+      ['promo', 'Packages from our first team'],
+      ['fan', 'Goldbridge REACTS to the winner'],
+      ['old', 'Last time out at Craven Cottage: the winning goal'],
+      ['valid', 'Superb effort is saved, brilliant finish!'],
+    ]) {
+      seedHighlight(db, { id, source: 'twitter', withStory: false });
+      db.run('UPDATE highlights SET league_code = NULL, title = ? WHERE id = ?', [title, id]);
+    }
+    const result = await new HighlightQueue(makeD1(db), 1, false, ['PL']).pop();
+    expect(result?.highlights.map(h => h.id)).toEqual(['valid']);
+    expect(result?.highlights[0].leagueCode).toBe('PL');
   });
 
   it('null league_code: multiple null-league highlights can coexist in a batch', async () => {
