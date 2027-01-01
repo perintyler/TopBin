@@ -1,8 +1,12 @@
 <script>
   import { createEventDispatcher, onDestroy, afterUpdate } from 'svelte';
   import { loadHlsLib } from '$lib/video-adapters';
+  import { noteStall, planPlayback, watchSession } from '$lib/playback';
 
   export let url = '';
+  export let originalUrl = '';
+  export let lowUrl = '';
+  export let trackEngagement = false;
   export let embed = '';
   export let embedFallback = '';
   export let highlightId = '';
@@ -33,6 +37,68 @@
   let lastStreamainUrl = null;
   let lastScorebatEmbedId = null;
   let resolutionFailed = false;
+
+  let plan = null;
+  let quality = 0;
+  let stallTimer = null;
+  let restorePosition = 0;
+  let visit = null;
+
+  function preparePlan(nearby, standard, low, original) {
+    if (!nearby) {
+      plan = null;
+      quality = 0;
+    } else if (!plan) {
+      plan = planPlayback(standard, low, original);
+    }
+  }
+  $: preparePlan(isActive || shouldPreload, url, lowUrl, originalUrl);
+
+  function startVisit() {
+    if (isActive && trackEngagement && !visit) visit = watchSession();
+  }
+
+  function endVisit() {
+    if (!visit) return;
+    const metrics = visit.finish(videoEl);
+    visit = null;
+    dispatch('engagement', metrics);
+  }
+  $: if (isActive && trackEngagement) startVisit();
+  else endVisit();
+
+  function cancelStall() {
+    clearTimeout(stallTimer);
+    stallTimer = null;
+  }
+
+  function switchRendition() {
+    cancelStall();
+    if (!videoEl || !plan?.urls[quality + 1]) return false;
+    visit?.stop(videoEl);
+    stopProgress();
+    restorePosition = videoEl.currentTime || restorePosition;
+    pendingPlay = null;
+    isBuffering = true;
+    quality++;
+    return true;
+  }
+
+  function restorePlayback() {
+    if (!videoEl || !restorePosition || !Number.isFinite(videoEl.duration)) return;
+    // Safari may expose metadata before it knows which ranges are seekable.
+    // Retry on canplay/progress, and never rewind if playback already caught up.
+    if (videoEl.currentTime >= restorePosition) {
+      restorePosition = 0;
+      return;
+    }
+    const target = Math.min(restorePosition, Math.max(0, videoEl.duration - .1));
+    const ranges = videoEl.seekable;
+    if (!ranges.length || ranges.end(ranges.length - 1) < target) return;
+    visit?.stop(videoEl);
+    videoEl.currentTime = target;
+    restorePosition = 0;
+  }
 
   // Convert streamff URLs to direct CDN MP4
   function resolveStreamff(u) {
@@ -299,7 +365,7 @@
   // When ScoreBat resolution yields a YouTube/DM embed, swap it in as the embed
   // When it yields a direct URL, use that as the effective URL instead
   $: scorebatResolvedDirect = isScorebatPrimaryEmbed && !!resolvedScorebatUrl;
-  $: activeUrl = scorebatResolvedDirect ? resolvedScorebatUrl : url;
+  $: activeUrl = scorebatResolvedDirect ? resolvedScorebatUrl : (plan?.urls[quality] || url);
   $: resolvedEmbedSrc = resolvedScorebatEmbed || embed;
 
   $: resolvedUrl = resolveUrl(activeUrl);
@@ -400,6 +466,7 @@
     // Throttle to ~15fps — plenty for a progress bar
     if (timestamp - lastProgressTime >= 66) {
       lastProgressTime = timestamp;
+      visit?.sample(videoEl);
       progressPct = (videoEl.currentTime / videoEl.duration) * 100;
     }
     rafId = requestAnimationFrame(startProgress);
@@ -415,17 +482,23 @@
   }
 
   function onVideoPause() {
+    visit?.stop(videoEl);
+    cancelStall();
     isPaused = true;
     stopProgress();
   }
 
   function onVideoEnded() {
+    visit?.stop(videoEl);
+    cancelStall();
     isPaused = true;
     isBuffering = false;
     stopProgress();
   }
 
   function onVideoError() {
+    if (switchRendition()) return;
+    visit?.stop(videoEl);
     isBuffering = false;
     mediaError = true;
     stopProgress();
@@ -436,6 +509,7 @@
     mediaError = false;
     userPaused = false;
     isBuffering = true;
+    restorePosition = videoEl.currentTime || restorePosition;
     if (isHlsUrl(videoSrc)) attachHls(videoEl, videoSrc);
     else {
       videoEl.load();
@@ -444,7 +518,16 @@
   }
 
   function onVideoWaiting() {
+    if (!videoEl || !isActive || userPaused || document.hidden || videoEl.paused) return;
+    visit?.stop(videoEl);
     isBuffering = true;
+    if (stallTimer !== null || plan?.limited || !plan?.urls[quality + 1]) return;
+    stallTimer = setTimeout(() => {
+      stallTimer = null;
+      if (!videoEl || !isActive || userPaused || document.hidden || videoEl.readyState >= 3) return;
+      noteStall();
+      switchRendition();
+    }, videoEl.currentTime ? 1600 : 2600);
   }
 
   function onVideoPlaying() {
@@ -452,6 +535,8 @@
       videoEl?.pause();
       return;
     }
+    cancelStall();
+    visit?.play(videoEl);
     isPaused = false;
     stopProgress();
     startProgress();
@@ -460,6 +545,8 @@
   }
 
   function onVideoCanPlay() {
+    restorePlayback();
+    cancelStall();
     isBuffering = false;
   }
 
@@ -494,13 +581,20 @@
 
   function followVisibility(video) {
     function sync() {
-      if (document.hidden) video.pause();
-      else tryAutoplay(video);
+      if (document.hidden) {
+        visit?.stop(video);
+        cancelStall();
+        video.pause();
+      } else tryAutoplay(video);
     }
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', endVisit);
+    window.addEventListener('pageshow', startVisit);
     return {
       destroy() {
         document.removeEventListener('visibilitychange', sync);
+        window.removeEventListener('pagehide', endVisit);
+        window.removeEventListener('pageshow', startVisit);
         video.pause();
         video.removeAttribute('src');
         video.load();
@@ -533,12 +627,16 @@
 
   function seek(e) {
     if (!videoEl || !Number.isFinite(videoEl.duration)) return;
+    visit?.stop(videoEl);
+    restorePosition = 0;
     progressPct = e.currentTarget.valueAsNumber;
     videoEl.currentTime = progressPct * videoEl.duration / 100;
   }
 
   // When isActive goes false, stop progress animation and reset per-activation flags
   $: if (!isActive) {
+    cancelStall();
+    restorePosition = 0;
     stopProgress();
     progressPct = 0;
     isPaused = true;
@@ -563,6 +661,8 @@
   });
 
   onDestroy(() => {
+    endVisit();
+    cancelStall();
     stopProgress();
     detachHls();
     if (tapFlashTimer) clearTimeout(tapFlashTimer);
@@ -673,7 +773,7 @@
       </div>
     </div>
   {/if}
-  {#if isActive || (shouldPreload && isDirect && nativeVideoSrc)}
+  {#if isActive || (shouldPreload && plan?.preload && isDirect && nativeVideoSrc)}
     {#if showExternalYoutubeFallback}
       <a class="external-video-link" href={youtubeWatchUrl} target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -711,6 +811,10 @@
         playsinline
         webkit-playsinline="true"
         referrerpolicy="no-referrer"
+        on:loadedmetadata={restorePlayback}
+        on:progress={restorePlayback}
+        on:seeking={() => visit?.seeking(videoEl)}
+        on:seeked={() => { if (videoEl && !videoEl.paused && videoEl.readyState >= 3) visit?.play(videoEl); }}
         on:play={onVideoPlay}
         on:pause={onVideoPause}
         on:ended={onVideoEnded}
@@ -719,7 +823,7 @@
         on:canplay={() => { onVideoCanPlay(); tryAutoplay(videoEl); }}
         on:waiting={onVideoWaiting}
         on:playing={onVideoPlaying}
-        on:stalled={onVideoWaiting}
+        on:stalled={() => { if (videoEl?.readyState < 3) onVideoWaiting(); }}
       ></video>
       <!-- Buffering spinner -->
       {#if mediaError}
