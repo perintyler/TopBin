@@ -805,6 +805,20 @@ describe('HighlightQueue (integration — prod fixtures)', () => {
     expect(batch?.highlights[1].story).toBeDefined();
   });
 
+  it('keeps a playable alternative when a recap is region restricted', async () => {
+    const db = new SQL.Database();
+    db.run(SCHEMA);
+    for (const source of ['youtube', 'youtube-shorts']) {
+      seedHighlight(db, { source, matchKey: 'PL:a:b' });
+    }
+    db.run("UPDATE highlights SET raw_json = ?, duration_seconds = 300 WHERE source = 'youtube'",
+      [JSON.stringify({ regionRestriction: { allowed: ['GB'] } })]);
+    for (const [country, expected] of [['US', 'youtube-shorts'], ['GB', 'youtube']]) {
+      const batch = await new HighlightQueue(makeD1(db), 1, false, [], country).pop();
+      expect(batch?.highlights.map(h => h.source)).toEqual([expected]);
+    }
+  });
+
   it('prefers a full recap to a Short for the same match', async () => {
     const db = new SQL.Database();
     db.run(SCHEMA);

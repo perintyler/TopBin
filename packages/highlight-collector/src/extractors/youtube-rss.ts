@@ -28,6 +28,7 @@ function ytHighlightToHighlight(h: YTHighlight): Highlight {
     match_date: h.matchDate,
     published_at: h.publishedAt,
     duration_seconds: h.durationSeconds,
+    regionRestriction: h.regionRestriction,
     league: h.league,
     league_code: h.leagueCode,
     youtube_id: h.id,

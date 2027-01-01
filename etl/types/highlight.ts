@@ -17,6 +17,7 @@ export interface Highlight {
   duration_seconds?: number;
   league?: string;
   league_code?: string;
+  regionRestriction?: { allowed?: string[]; blocked?: string[] };
   youtube_id?: string; // stable ID like 'youtube-abc123' for upsert
   content_type?: 'highlight' | 'commentary';
 }

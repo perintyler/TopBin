@@ -46,7 +46,19 @@ export class HighlightQueue {
     return /\b(?:highlights?|go+a+l+s?|go+l+(?:es|s|azo)?|sav(?:e[sd]?|ing)|assists?|penalt(?:y|ies)|red card|free kick|resumen|resumo|moments|momentos|sintesi|zusammenfassung|parada|but de|tor des|all angles|scores|scored|equalis(?:er|es)|winner|finish(?:es)?|from the spot|header|volley|strike|screamer)\b|résumé/i.test(title);
   }
 
-  constructor(private db: D1Database, private userId: number, private fresh = false, private leagues: string[] = []) {}
+  constructor(private db: D1Database, private userId: number, private fresh = false, private leagues: string[] = [], private country?: string) {}
+
+  private availableInRegion(row: Record<string, unknown>): boolean {
+    if (!this.country || typeof row.raw_json !== 'string' || !String(row.source).startsWith('youtube')) return true;
+    try {
+      const limits = JSON.parse(row.raw_json)?.regionRestriction;
+      if (Array.isArray(limits?.allowed) && !limits.allowed.includes(this.country)) return false;
+      return !limits?.blocked?.includes(this.country);
+    } catch {
+      // Older imports may contain unrelated or malformed provider metadata.
+      return true;
+    }
+  }
 
   /** Returns a SQL clause + params for league filtering, or null if no filter. */
   private leagueFilter(): { clause: string; params: string[] } | null {
@@ -97,7 +109,7 @@ export class HighlightQueue {
       LIMIT ${HighlightQueue.CANDIDATE_LIMIT}`;
 
     const { results } = await this.db.prepare(query).bind(...params).all();
-    const candidates = results.filter(HighlightQueue.isMatchFootage);
+    const candidates = results.filter(row => HighlightQueue.isMatchFootage(row) && this.availableInRegion(row));
     for (const row of candidates) {
       if (!row.league_code || row.league_code === 'null') row.league_code = row.competition_code;
     }

@@ -64,7 +64,7 @@ feed.get('/batch', async (c) => {
   // A cached random batch can repeat the whole previous page during prefetch.
   const user = await c.env.DB.prepare('SELECT leagues FROM users WHERE id = ?').bind(authedUserId).first<{ leagues: string | null }>();
   const leagues = user?.leagues?.split(',').filter(Boolean) ?? [];
-  const result = await new HighlightQueue(c.env.DB, authedUserId, fresh, leagues).pop();
+  const result = await new HighlightQueue(c.env.DB, authedUserId, fresh, leagues, c.req.raw.cf?.country as string | undefined).pop();
   const clips = result?.highlights ?? [];
   const log = logger.info('feed:batch', {
     bucket: result?.bucket ?? 'empty',
@@ -85,7 +85,7 @@ feed.get('/next', async (c) => {
   const authedUserId = c.get('authedUserId');
   if (!authedUserId || !c.env.DB) return c.json({ error: 'Unauthorized' }, 401);
 
-  const queue = new HighlightQueue(c.env.DB, authedUserId);
+  const queue = new HighlightQueue(c.env.DB, authedUserId, false, [], c.req.raw.cf?.country as string | undefined);
   return c.json(await queue.popOne());
 });
 

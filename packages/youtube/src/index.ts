@@ -48,6 +48,7 @@ export interface Highlight {
   source: 'youtube' | 'youtube-shorts';
   duration?: string;
   durationSeconds?: number;
+  regionRestriction?: { allowed?: string[]; blocked?: string[] };
   views?: number;
   homeScore?: number;
   awayScore?: number;
@@ -58,6 +59,7 @@ function matchedVideoToHighlight(mv: MatchedVideo, shorts: boolean): Highlight {
   return {
     id: shorts ? `youtube-shorts-${v.videoId}` : `youtube-${v.videoId}`,
     matchKey: mv.match.id,
+    regionRestriction: { allowed: mv.details?.regionAllowed, blocked: mv.details?.regionBlocked },
     title: v.title,
     homeTeam: mv.match.homeTeam,
     awayTeam: mv.match.awayTeam,

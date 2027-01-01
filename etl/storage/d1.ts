@@ -285,10 +285,11 @@ export class D1Storage {
             INSERT INTO highlights (
               id, uuid, match_slug, source, source_account, title, home_team, away_team, home_score, away_score,
               league, league_code, video_url, video_embed, thumbnail_url,
-              match_key, published_at, fetched_at, duration_seconds, import_id
+              match_key, published_at, fetched_at, duration_seconds, import_id, raw_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
+              raw_json = COALESCE(highlights.raw_json, excluded.raw_json),
               source_account = COALESCE(excluded.source_account, highlights.source_account),
               home_score = COALESCE(excluded.home_score, highlights.home_score),
               away_score = COALESCE(excluded.away_score, highlights.away_score),
@@ -306,7 +307,8 @@ export class D1Storage {
             h.league ?? null, h.league_code ?? null,
             h.video_url, h.video_embed ?? null, h.thumbnail_url ?? null,
             h.match_key ?? null,
-            h.published_at, h.duration_seconds ?? null, importId
+            h.published_at, h.duration_seconds ?? null, importId,
+            h.regionRestriction ? JSON.stringify({ regionRestriction: h.regionRestriction }) : null
           )
       );
     }
