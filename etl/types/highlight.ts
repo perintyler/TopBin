@@ -15,6 +15,7 @@ export interface Highlight {
   match_date?: string;
   published_at: string;
   duration_seconds?: number;
+  playback?: { low: string; high: string };
   league?: string;
   league_code?: string;
   regionRestriction?: { allowed?: string[]; blocked?: string[] };

@@ -81,5 +81,15 @@ export function toCamel(row: Record<string, unknown>): Record<string, unknown> {
     const camel = key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
     out[camel] = row[key];
   }
+  if (out.contentType === 'play' && typeof out.rawJson === 'string') {
+    try {
+      const media = JSON.parse(out.rawJson)?.playback;
+      const valid = (url: unknown) => typeof url === 'string' && /^https:\/\/video\.twimg\.com\/[^?#]+\.mp4(?:\?|$)/.test(url);
+      if (valid(media?.mobile)) out.videoUrl = media.mobile;
+      if (valid(media?.high)) out.originalUrl = media.high;
+      if (valid(media?.low)) out.lowUrl = media.low;
+    } catch { /* Legacy rows can still play their direct URL. */ }
+    delete out.rawJson;
+  }
   return out;
 }

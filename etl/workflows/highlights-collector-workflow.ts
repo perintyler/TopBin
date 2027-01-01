@@ -216,25 +216,34 @@ export class HighlightsCollectorWorkflow extends WorkflowEntrypoint<Env, Collect
     };
 
     // Dedup-insert + backfill leagues
-    await step.do('load', async () => {
-      await dedupInsertHighlights(this.env.DB, allHighlights, importId);
+    const inserted = await step.do('load', async () => {
+      const added = await dedupInsertHighlights(this.env.DB, allHighlights, importId);
       await populateHighlightLeagues(this.env.DB);
+      return added;
     });
 
-    const summary = `Highlights: ${allHighlights.length} (${Object.entries(sources).map(([k, v]) => `${k}:${v}`).join(', ')})`;
+    const summary = `Highlights: ${inserted} inserted of ${allHighlights.length} (${Object.entries(sources).map(([k, v]) => `${k}:${v}`).join(', ')})`;
 
     await step.do('complete', () => d1.completeImport(importId, summary));
 
-    // Trigger highlight cleaner to mark dead videos from newly ingested highlights
-    if (this.env.HIGHLIGHT_CLEANER) {
-      await step.do('trigger-cleaner', async () => {
-        await this.env.HIGHLIGHT_CLEANER!.fetch('https://highlight-cleaner/run', { method: 'POST' });
-      }).catch(() => {}); // non-fatal — cleaner will run on its daily schedule regardless
-    }
+    const metrics = { ...sources, inserted, duplicates: allHighlights.length - inserted };
+    const cleanup = this.env.HIGHLIGHT_CLEANER ? await step.do('trigger-cleaner', {
+      retries: { limit: 1, delay: '10 seconds' },
+    }, async () => {
+      const response = await this.env.HIGHLIGHT_CLEANER!.fetch('https://highlight-cleaner/plays', { method: 'POST' });
+      if (!response.ok) throw new Error('Cleanup HTTP ' + response.status);
+      return response.json<{ checked: number; dead: number; repaired: number }>();
+    }).catch(async error => {
+      await logger.error('plays:cleanup-failed', error);
+      return null;
+    }) : null;
 
     await step.do('track', async () => {
-      await d1.trackWorkflowRun(event.instanceId, 'highlights-collector', 'completed', undefined, sources);
+      await d1.trackWorkflowRun(event.instanceId, 'highlights-collector', cleanup ? 'completed' : 'failed',
+        cleanup ? undefined : 'Cleanup failed after load', { ...metrics, cleanup });
+      await logger.info('plays:load', { ...metrics, checked: cleanup?.checked, dead: cleanup?.dead, repaired: cleanup?.repaired });
       await logger.flush();
     });
+    if (!cleanup) throw new Error('Highlights loaded but cleanup did not complete');
   }
 }

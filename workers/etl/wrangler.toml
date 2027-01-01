@@ -6,6 +6,8 @@ compatibility_flags = ["nodejs_compat"]
 no_bundle = true
 
 [vars]
+# Restore after a successful credential canary. Stats and clips remain enabled.
+STORIES_ENABLED = "false"
 ENVIRONMENT = "production"
 SENTRY_DSN = "https://6aeb0e0899e6051717a37b6056346cdd@o4511060716290048.ingest.us.sentry.io/4511060726185984"
 

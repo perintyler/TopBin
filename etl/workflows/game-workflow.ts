@@ -3,7 +3,7 @@
 
 import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from 'cloudflare:workers';
 import { D1Storage } from '../storage/d1';
-import { generateStory } from '@topbin/stories';
+import { generateStory, StoryAuthError } from '@topbin/stories';
 import type { StoryJob, MatchData, MatchStat } from '@topbin/stories';
 import { logger } from '@topbin/observability';
 
@@ -12,6 +12,8 @@ interface Env {
   ESPN_STATS_WORKFLOW: Workflow;
   SOFASCORE_STATS_WORKFLOW: Workflow;
   FOTMOB_STATS_WORKFLOW: Workflow;
+  CACHE?: KVNamespace;
+  STORIES_ENABLED?: string;
   ANTHROPIC_API_KEY: string;
   ANTHROPIC_MODEL?: string;
   SERPER_API_KEY?: string;
@@ -72,6 +74,14 @@ export class GameWorkflow extends WorkflowEntrypoint<Env, GameParams> {
       } else {
         logger.warn(`Stats timeout for ${matchKey}, proceeding without`);
       }
+    }
+
+    // Highlights and stats stay available when optional text generation is paused.
+    if (this.env.STORIES_ENABLED === 'false' || !this.env.ANTHROPIC_API_KEY ||
+        await step.do('story-circuit', async () => !!(await this.env.CACHE?.get('story-auth-failed')))) {
+      await step.do('record-stats-only', () => d1.trackWorkflowRun(event.instanceId, 'game', 'completed',
+        undefined, { matchKey, story: 'paused' }));
+      return;
     }
 
     // Check if story already exists
@@ -145,6 +155,11 @@ export class GameWorkflow extends WorkflowEntrypoint<Env, GameParams> {
         });
         return result as any;
       } catch (err) {
+        if (err instanceof StoryAuthError) {
+          await this.env.CACHE?.put('story-auth-failed', '1', { expirationTtl: 3600 });
+          await logger.warn('story:auth-paused', { matchKey });
+          return null;
+        }
         logger.error(`Story generation failed for ${matchKey}`, {
           error: err instanceof Error ? err.message : String(err),
         });
@@ -152,6 +167,11 @@ export class GameWorkflow extends WorkflowEntrypoint<Env, GameParams> {
       }
     });
 
+    if (!storyResult) {
+      await step.do('record-auth-failure', () => d1.trackWorkflowRun(event.instanceId, 'game', 'failed',
+        'Story credentials rejected', { matchKey }));
+      return;
+    }
     // Save story to D1 — uses INSERT OR IGNORE so retries/races don't error
     await step.do('save-story', async () => {
       // Re-check before insert (cached step results may be stale on workflow restart)

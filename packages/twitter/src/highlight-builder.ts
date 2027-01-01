@@ -65,5 +65,6 @@ export function buildHighlight(
     source: 'twitter',
     sourceAccount: account,
     durationSeconds: tweet.durationSeconds,
+    playback: tweet.playback,
   };
 }

@@ -4,7 +4,7 @@ import { buildContext, searchNews } from './context';
 import { extractKeyMoments, extractPlayerHighlights } from './events';
 import { logger } from '@topbin/observability';
 
-class StoryAuthError extends Error {}
+export class StoryAuthError extends Error {}
 
 export type { StoryJob, StoryResult, GenerateStoryOpts, LegacyGenerateStoryOpts, MatchData, MatchStat } from './types';
 export { STORY_SYSTEM_PROMPT } from './prompt';

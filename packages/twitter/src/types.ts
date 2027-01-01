@@ -29,6 +29,7 @@ export interface TwitterHighlight {
   source: 'twitter';
   sourceAccount: string;
   durationSeconds?: number;
+  playback?: { low: string; high: string };
 }
 
 export interface TimeWindow {
@@ -55,6 +56,7 @@ export interface ParsedTweet {
   videoUrl?: string;
   thumbnailUrl?: string;
   durationSeconds?: number;
+  playback?: { low: string; high: string };
   hashtags: string[];
   mentions: string[];
   urls: string[];

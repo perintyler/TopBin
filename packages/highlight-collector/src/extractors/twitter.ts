@@ -61,7 +61,7 @@ export class TwitterExtractor implements HighlightExtractor {
           match_key: fixture.match_key, match_date: fixture.utc_date,
           published_at: th.publishedAt, duration_seconds: th.durationSeconds,
           video_url: th.videoUrl, video_embed: th.videoEmbed, thumbnail_url: th.thumbnailUrl,
-          content_type: 'play',
+          content_type: 'play', playback: th.playback,
         });
       }
       await logger.info('plays:club-filter', {

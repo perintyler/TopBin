@@ -22,9 +22,9 @@ export async function dedupInsertHighlights(
         id, uuid, match_slug, source, source_account, title, home_team, away_team,
         home_score, away_score, league, league_code,
         video_url, video_embed, video_embed_fallback, thumbnail_url,
-        match_key, published_at, fetched_at, duration_seconds, content_type, import_id
+        match_key, published_at, fetched_at, duration_seconds, content_type, import_id, raw_json
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?)
       ON CONFLICT(source, video_url) WHERE video_url IS NOT NULL DO NOTHING
     `).bind(
       id, uuid, matchSlug, h.source, h.source_account ?? null,
@@ -34,6 +34,7 @@ export async function dedupInsertHighlights(
       h.video_url ?? null, h.video_embed ?? null, h.video_embed_fallback ?? null, h.thumbnail_url ?? null,
       h.match_key ?? null, h.published_at,
       h.duration_seconds ?? null, h.content_type ?? 'highlight', importId,
+      h.playback ? JSON.stringify({ playback: h.playback }) : null,
     ).run();
 
     if (result.meta.changes > 0) inserted++;
@@ -67,7 +68,7 @@ export async function populateHighlightLeagues(db: D1Database): Promise<number> 
 function generateHighlightSlug(h: Highlight): string {
   const home = h.home_team.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
   const away = h.away_team.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-  const date = h.published_at?.split('T')[0] || new Date().toISOString().split('T')[0];
+  const date = (h.match_date ?? h.published_at)?.split('T')[0] || new Date().toISOString().split('T')[0];
   const uuid = crypto.randomUUID().replace(/-/g, '').substring(0, 12);
   return `${home}-vs-${away}-${date}-${uuid}`;
 }

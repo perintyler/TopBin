@@ -340,6 +340,7 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
     let videoUrl: string | undefined;
     let thumbnailUrl: string | undefined;
     let durationSeconds: number | undefined;
+    let playback: ParsedTweet["playback"];
     const media = legacy.extended_entities?.media;
     if (media) {
       for (const m of media) {
@@ -360,7 +361,8 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
             );
           if (mp4Variants.length > 0) {
             const preferred = mp4Variants.find((v: { bitrate?: number }) => (v.bitrate || 0) <= 1_500_000);
-            videoUrl = (preferred ?? mp4Variants[0]).url;
+            videoUrl = (preferred ?? mp4Variants[mp4Variants.length - 1]).url;
+            playback = { low: mp4Variants[mp4Variants.length - 1].url, high: mp4Variants[0].url };
             break;
           }
         } else if (!thumbnailUrl && m.type === 'photo') {
@@ -379,7 +381,7 @@ export function parseTweetEntry(entry: any): ParsedTweet | null {
       (u: { expanded_url: string }) => u.expanded_url,
     );
 
-    return { text, createdAt, tweetId, videoUrl, thumbnailUrl, durationSeconds, hashtags, mentions, urls };
+    return { text, createdAt, tweetId, videoUrl, thumbnailUrl, durationSeconds, playback, hashtags, mentions, urls };
   } catch {
     return null;
   }

@@ -16,10 +16,11 @@ export interface HighlightRow {
 /** Check if a direct video URL is still alive via HEAD request. */
 async function isDirectVideoAlive(url: string): Promise<boolean> {
   try {
-    const res = await fetch(url, { method: 'HEAD', redirect: 'follow' });
-    return res.ok;
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
+    return ![404, 410].includes(res.status);
   } catch {
-    return false;
+    // A timeout or rate limit does not make a video permanently dead.
+    return true;
   }
 }
 
@@ -211,7 +212,7 @@ const SCOREBAT_CACHE_TTL = 24 * 60 * 60; // 24 hours
  * DASH (DASHPlaylist.mpd) is broken on iOS (no MSE pre-iOS 17).
  * HLS works natively on iOS Safari and via hls.js on Android/desktop.
  */
-async function backfillRedditHls(db: D1Database): Promise<{ updated: number }> {
+export async function backfillRedditHls(db: D1Database): Promise<{ updated: number }> {
   const { results } = await db.prepare(`
     SELECT id, video_url FROM highlights
     WHERE source = 'reddit'
@@ -219,19 +220,22 @@ async function backfillRedditHls(db: D1Database): Promise<{ updated: number }> {
       AND video_url NOT LIKE '%HLSPlaylist.m3u8%'
       AND video_dead = 0
     ORDER BY published_at DESC
-    LIMIT 100
   `).all<{ id: string; video_url: string }>();
 
   if (results.length === 0) return { updated: 0 };
 
   let updated = 0;
   for (const row of results) {
+    if (updated >= 100) break;
     const m = row.video_url.match(/v\.redd\.it\/([a-zA-Z0-9]+)/);
     if (!m) continue;
     const hlsUrl = `https://v.redd.it/${m[1]}/HLSPlaylist.m3u8`;
-    await db.prepare(`UPDATE highlights SET video_url = ? WHERE id = ?`)
-      .bind(hlsUrl, row.id).run();
-    updated++;
+    // Keep aliases intact for historic links and interactions. Another row can
+    // already own this rendition, including one updated earlier in this batch.
+    const result = await db.prepare(`UPDATE OR IGNORE highlights SET video_url = ?
+      WHERE id = ? AND source = 'reddit' AND video_url = ?`)
+      .bind(hlsUrl, row.id, row.video_url).run();
+    updated += result.meta.changes;
   }
 
   return { updated };
@@ -434,7 +438,7 @@ export default {
       }
 
       totalChecked += results.length;
-      offset += BATCH_SIZE;
+      offset += results.length - deadIds.length;
 
       // Workers have a 30s CPU time limit on cron — bail if we've checked a lot
       // The remaining will be caught on the next daily run
@@ -448,6 +452,27 @@ export default {
 
     if (url.pathname === '/health') {
       return Response.json({ status: 'ok' });
+    }
+
+    // Collector requests check only recent plays. Legacy sources run on their own schedule.
+    if (url.pathname === '/plays' && request.method === 'POST') {
+      const { results } = await env.DB.prepare(`
+        SELECT id, source, video_url, video_embed FROM highlights
+        WHERE content_type = 'play' AND video_dead = 0 AND published_at >= date('now', '-30 days')
+        ORDER BY fetched_at DESC LIMIT 200
+      `).all<HighlightRow>();
+      let dead = 0;
+      for (let i = 0; i < results.length; i += 8) {
+        await Promise.all(results.slice(i, i + 8).map(async row => {
+          if (!await isVideoAlive(row, env.YOUTUBE_API_KEY)) {
+            const r = await env.DB.prepare('UPDATE highlights SET video_dead=1 WHERE id=? AND video_url=? AND video_dead=0')
+              .bind(row.id, row.video_url).run();
+            dead += r.meta.changes;
+          }
+        }));
+      }
+      const reddit = await backfillRedditHls(env.DB);
+      return Response.json({ checked: results.length, dead, repaired: reddit.updated });
     }
 
     // Manual trigger endpoint — runs full cycle (resolution + liveness)
